@@ -1,6 +1,6 @@
 # Lowkeydevs
 
-Editorial single-page website for **Lowkeydevs**, built with Astro, TypeScript, modern handwritten CSS, GSAP (+ ScrollTrigger), Lenis, and self-hosted Onest typography.
+Website for **Lowkeydevs**, built with Astro, TypeScript, CSS, GSAP (SplitText and ScrollTrigger), Lenis, and self-hosted Onest typography.
 
 ## Setup
 
@@ -19,14 +19,13 @@ npm run preview
 
 ## Where to Edit Content
 
-All editable content lives in one central file:
+Edit About, Contact, Privacy and Terms in `src/pages/[page].astro`. Set `SITE_URL` at build time after connecting the custom domain. Canonical URLs, sharing metadata, robots.txt and the sitemap default to https://lkdf.vercel.app.
 
 - [`src/config/site.ts`](src/config/site.ts)
-  - **Placeholder email address**: replace `SITE_CONFIG.contactEmail` (`hello@lowkeydevs.com`). Every `mailto:` button in navigation, hero, pricing, and footer reads from this single value.
-  - **Social profile links**: set `url` for `instagram`, `x`, and `linkedin` in `SITE_CONFIG.socials`. Leave empty (`""`) until live; unset icons display cleanly without broken links.
-  - **Portfolio items**: update `WORK_CONTENT.projects` (titles, descriptions, solid placeholder colors, optional `href`).
+  - Update the shared enquiry address in `SITE_CONFIG.contactEmail`.
+  - Replace the platform homepages in `SITE_CONFIG.socials` when profiles are ready.
   - **Pricing packages**: edit `PRICING_CONTENT.plans` (prices, descriptions, feature bullets, email subjects).
-  - **Testimonials**: replace the placeholder quotes in `TESTIMONIALS_CONTENT.items`.
+  - Edit client quotes and credits in `TESTIMONIALS_CONTENT.items`.
   - **FAQ items**: update `FAQ_CONTENT.items`.
 
 ## Photographic Assets (`src/assets/`)

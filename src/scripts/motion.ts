@@ -1,4 +1,6 @@
 import gsap from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -171,7 +173,7 @@ function editorDemo(card: HTMLElement) {
   const typed = card.querySelector<HTMLElement>('[data-dev-typed]')!;
   const lines = [
     Array.from(typed.children),
-    [['punct', '<'], ['tag', 'section'], ['text', ' id='], ['accent', '"work"'], ['punct', '>']],
+    [['punct', '<'], ['tag', 'section'], ['text', ' id='], ['accent', '"intro"'], ['punct', '>']],
     [['punct', '<'], ['tag', 'a'], ['text', ' href='], ['accent', '"#faq"'], ['punct', '>'],
       ['text', 'FAQ'], ['punct', '</'], ['tag', 'a'], ['punct', '>']],
   ].map((line) => line.map((part) => {
@@ -224,6 +226,55 @@ function workflowDemo(card: HTMLElement) {
       .set(pulse, { opacity: 0 });
   });
   return timeline;
+}
+
+function initReadingMotion() {
+  gsap.registerPlugin(SplitText, ScrollTrigger);
+  const media = gsap.matchMedia();
+  media.add('(prefers-reduced-motion: no-preference)', () => {
+    const descriptions = document.querySelectorAll<HTMLElement>(
+      '.service-card__desc, .process__body p, .pricing-card__tagline, .info-page p'
+    );
+    const splits = Array.from(descriptions, (paragraph) => SplitText.create(paragraph, {
+      type: 'lines',
+      mask: 'lines',
+      autoSplit: true,
+      onSplit({ lines }) {
+        return gsap.from(lines, {
+          yPercent: 75,
+          opacity: 0.12,
+          stagger: document.documentElement.dataset.light === 'night' ? 0.18 : 0.24,
+          duration: 0.62,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: paragraph,
+            start: 'top 97%',
+            end: 'bottom 82%',
+            scrub: true,
+          },
+        });
+      },
+    }));
+
+    document.querySelectorAll('.pricing-card__features').forEach((list) => {
+      gsap.from(list.children, {
+        x: -10,
+        opacity: 0.25,
+        stagger: 0.16,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: list, start: 'top 96%', end: 'bottom 84%', scrub: true },
+      });
+    });
+    const process = document.querySelector('.process__copy');
+    if (process) {
+      gsap.fromTo(process, { y: 14 }, {
+        y: -14,
+        ease: 'none',
+        scrollTrigger: { trigger: '.process', start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    }
+    return () => splits.forEach((split) => split.revert());
+  });
 }
 
 function initServiceDemos() {
@@ -399,6 +450,7 @@ if (document.querySelector('[data-site-nav]')) {
   initScroll();
   initNav();
   initMobileMenu();
+  initReadingMotion();
   initServiceDemos();
   initTestimonials();
   initFaq();

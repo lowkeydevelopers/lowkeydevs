@@ -290,10 +290,6 @@ section[tabindex="-1"]:focus {
   scroll-margin-top: 36px;
 }
 
-#work {
-  scroll-margin-top: 56px;
-}
-
 /* The first frame belongs to CSS, so loading the interaction script never
    rewinds a headline that has already painted. */
 @keyframes hero-rise {
@@ -375,12 +371,6 @@ section[tabindex="-1"]:focus {
       --entry-distance: 23svh;
     }
 
-    .work-card {
-      --rise: 22px;
-      --entry-opacity: 0.4;
-      --entry-distance: 26svh;
-    }
-
     .pricing-card {
       --entry-distance: 17svh;
     }
@@ -389,10 +379,6 @@ section[tabindex="-1"]:focus {
       .service-card--center {
         --entry-distance: 17svh;
         --entry-opacity: 0.5;
-      }
-
-      .work__stack .work-card {
-        --entry-distance: 30svh;
       }
 
       .pricing-card--featured {

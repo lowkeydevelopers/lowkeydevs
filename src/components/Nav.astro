@@ -1,20 +1,21 @@
 ---
-import { SITE_CONFIG, buildMailtoUrl } from '../config/site';
+import { SITE_CONFIG } from '../config/site';
 import BrandMark from './BrandMark.astro';
 import ArrowUpRight from './ArrowUpRight.astro';
 
-const emailHref = buildMailtoUrl('Project enquiry for Lowkeydevs');
+const home = Astro.url.pathname === "/" ? "" : "/";
+const links = SITE_CONFIG.nav.map(({ label, href }) => ({ label, href: href.startsWith("#") ? home + href : href }));
 ---
 
 <header class="site-nav" data-site-nav>
   <div class="site-nav__inner container">
-    <a href="#top" class="site-nav__brand" aria-label={`${SITE_CONFIG.brandName} home`}>
+    <a href={home || "#top"} class="site-nav__brand" aria-label={`${SITE_CONFIG.brandName} home`}>
       <BrandMark id="nav-mark" size={23} />
       <span class="site-nav__wordmark">{SITE_CONFIG.brandName}</span>
     </a>
 
     <nav class="site-nav__links" aria-label="Primary navigation">
-      {SITE_CONFIG.nav.map((item) => (
+      {links.map((item) => (
         <a href={item.href} class="site-nav__link">
           {item.label}
         </a>
@@ -22,8 +23,8 @@ const emailHref = buildMailtoUrl('Project enquiry for Lowkeydevs');
     </nav>
 
     <div class="site-nav__actions">
-      <a href={emailHref} class="pill-btn pill-btn--ghost site-nav__cta">
-        <span>Email us</span>
+      <a href="/contact/" class="pill-btn pill-btn--ghost site-nav__cta">
+        <span>Contact</span>
         <ArrowUpRight size={13} />
       </a>
 
@@ -51,7 +52,7 @@ const emailHref = buildMailtoUrl('Project enquiry for Lowkeydevs');
 >
   <div class="mobile-drawer__panel">
     <div class="mobile-drawer__top">
-      <a href="#top" class="site-nav__brand" data-menu-link>
+      <a href={home || "#top"} class="site-nav__brand" data-menu-link>
         <BrandMark id="drawer-mark" size={23} />
         <span class="site-nav__wordmark">{SITE_CONFIG.brandName}</span>
       </a>
@@ -69,7 +70,7 @@ const emailHref = buildMailtoUrl('Project enquiry for Lowkeydevs');
     </div>
 
     <nav class="mobile-drawer__links" aria-label="Mobile sections">
-      {SITE_CONFIG.nav.map((item) => (
+      {links.map((item) => (
         <a href={item.href} class="mobile-drawer__link" data-menu-link>
           <span>{item.label}</span>
           <ArrowUpRight size={18} />
@@ -78,8 +79,8 @@ const emailHref = buildMailtoUrl('Project enquiry for Lowkeydevs');
     </nav>
 
     <div class="mobile-drawer__footer">
-      <a href={emailHref} class="pill-btn pill-btn--ivory pill-btn--block" data-menu-link>
-        <span>Email us</span>
+      <a href="/contact/" class="pill-btn pill-btn--ivory pill-btn--block" data-menu-link>
+        <span>Contact</span>
         <ArrowUpRight size={14} />
       </a>
       <p class="mobile-drawer__email">{SITE_CONFIG.contactEmail}</p>

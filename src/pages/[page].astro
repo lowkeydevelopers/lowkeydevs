@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import CtaFooter from '../components/CtaFooter.astro';
+import { SITE_CONFIG } from '../config/site';
+
+export function getStaticPaths() {
+  const pages = [
+    {
+      slug: 'about',
+      title: 'About Lowkeydevs',
+      intro: 'We design websites for your customers and build software for the people behind the scenes.',
+      sections: [
+        ['Where we start', 'Show us how an enquiry becomes an order, how a student finds a result, or how a report makes it into a spreadsheet. Seeing those steps helps us decide what to build.'],
+        ['How we build', 'We sketch the flow, design the screens and share a working version. You try it with real tasks. Together we refine the details before launch and walk through how to manage it.'],
+      ],
+    },
+    {
+      slug: 'contact',
+      title: 'Contact Lowkeydevs',
+      intro: 'Tell us about your business and what you’d like to build. A few lines are enough to get started.',
+      sections: [
+        ['What to include', 'If you have an existing site, send the link. For a software project, describe one task you’d like to simplify. Include a deadline or budget if you have one in mind.'],
+      ],
+    },
+    {
+      slug: 'privacy',
+      title: 'Privacy policy',
+      intro: 'This page explains what happens when you visit Lowkeydevs or contact us about a project.',
+      sections: [
+        ['Website visits', 'Vercel hosts this website. We use Vercel Web Analytics to see which pages people visit, how they arrive and what kinds of devices they use. The lighting theme uses your device clock locally.'],
+        ['Email enquiries', 'Our email links open your email app. If you send us a message, we receive your address and the details you include. We use them to reply and discuss your project.'],
+        ['External links', 'The social icons open other websites. Their own privacy policies apply when you visit them.'],
+        ['Your questions', 'Email us to ask about information you have shared or request a correction or deletion.'],
+      ],
+    },
+    {
+      slug: 'terms',
+      title: 'Website terms',
+      intro: 'These terms explain how to use this website and how we agree on project work.',
+      sections: [
+        ['Services and prices', 'The packages describe typical projects. We confirm the deliverables, price and timeline with you in writing before work begins. Sending an enquiry does not place an order.'],
+        ['Project agreements', 'Your project agreement sets out payment, revisions, handover, ownership and any ongoing support. Please check that it covers your requirements before you approve it.'],
+        ['Website content', 'Please contact us before reusing the Lowkeydevs logo, design or website copy. External sites have their own terms.'],
+      ],
+    },
+  ];
+  return pages.map(({ slug, ...props }) => ({ params: { page: slug }, props }));
+}
+
+const { title, intro, sections } = Astro.props;
+---
+<BaseLayout title={title.includes('Lowkeydevs') ? title : title + ' | Lowkeydevs'} description={intro}>
+  <Nav />
+  <main id="main-content">
+    <article class="info-page container">
+      <h1 data-hero-line>{title}</h1>
+      <p class="info-intro">{intro}</p>
+      {Astro.params.page === 'contact' && <a class="info-email" href={'mailto:' + SITE_CONFIG.contactEmail}>{SITE_CONFIG.contactEmail}</a>}
+      {sections.map(([heading, copy]) => (
+        <section>
+          <h2>{heading}</h2>
+          <p>{copy}</p>
+        </section>
+      ))}
+    </article>
+    <CtaFooter />
+  </main>
+</BaseLayout>

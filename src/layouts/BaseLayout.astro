@@ -6,6 +6,8 @@ import '@fontsource/jetbrains-mono/500.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
+import '../styles/lighting.css';
+import Analytics from '@vercel/analytics/astro';
 import { SITE_CONFIG } from '../config/site';
 
 interface Props {
@@ -20,13 +22,13 @@ interface Props {
 const {
   title = SITE_CONFIG.meta.title,
   description = SITE_CONFIG.meta.description,
-  ogImage,
+  ogImage = '/share.png',
   preloadHero = false,
   desktopHeroHref,
   mobileHeroHref,
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.siteUrl).toString();
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 ---
 
 <!doctype html>
@@ -39,6 +41,28 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.siteUrl).toString()
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
 
+    {Astro.url.pathname === '/404' && <meta name="robots" content="noindex" />}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lowkeydevs" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: SITE_CONFIG.brandName,
+      url: Astro.site?.href,
+      logo: new URL('/favicon.svg', Astro.site).href,
+      email: SITE_CONFIG.contactEmail,
+    })} />
+    <script is:inline>
+      function updateLight() {
+        const hour = new Date().getHours();
+        const light = hour < 5 || hour >= 20 ? 'night' : hour < 11 ? 'sunrise' : hour < 17 ? 'day' : 'evening';
+        document.documentElement.dataset.light = light;
+      }
+      updateLight();
+      setInterval(updateLight, 60000);
+      document.addEventListener('visibilitychange', updateLight);
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
 
@@ -49,11 +73,11 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.siteUrl).toString()
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={SITE_CONFIG.meta.ogLocale} />
-    {ogImage && <meta property="og:image" content={new URL(ogImage, SITE_CONFIG.siteUrl).toString()} />}
+    {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site).toString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {ogImage && <meta name="twitter:image" content={new URL(ogImage, SITE_CONFIG.siteUrl).toString()} />}
+    {ogImage && <meta name="twitter:image" content={new URL(ogImage, Astro.site).toString()} />}
 
     {preloadHero && desktopHeroHref && (
       <link
@@ -81,6 +105,7 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.siteUrl).toString()
     <a href="#main-content" class="skip-link">Skip to content</a>
     <div class="film-grain" aria-hidden="true"></div>
     <slot />
+    {import.meta.env.PROD && <Analytics />}
     <script>
       import '../scripts/motion';
     </script>

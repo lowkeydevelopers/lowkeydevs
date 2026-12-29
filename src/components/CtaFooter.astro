@@ -27,7 +27,7 @@ const emailHref = buildMailtoUrl(CTA_FOOTER_CONTENT.ctaSubject);
   <div class="cta-footer__cta container">
     <h2 id="cta-heading" class="section-heading cta-footer__heading" data-reveal="lines">
       <span class="reveal-line-wrap">
-        <span class="reveal-line">{CTA_FOOTER_CONTENT.heading}</span>
+        <span class="reveal-line">{['privacy', 'terms'].includes(Astro.params.page ?? '') ? 'Questions? Email us.' : CTA_FOOTER_CONTENT.heading}</span>
       </span>
     </h2>
     <div class="cta-footer__action" data-reveal="fade">
@@ -39,12 +39,20 @@ const emailHref = buildMailtoUrl(CTA_FOOTER_CONTENT.ctaSubject);
   </div>
 
   <footer class="site-footer container">
-    <a href="#top" class="site-footer__brand" aria-label={`${SITE_CONFIG.brandName} back to top`}>
+    <a href={Astro.url.pathname === "/" ? "#top" : "/"} class="site-footer__brand" aria-label={Astro.url.pathname === '/' ? 'Lowkeydevs back to top' : 'Lowkeydevs home'}>
       <BrandMark id="footer-mark" size={21} />
       <span>{SITE_CONFIG.brandName}</span>
     </a>
 
-    <p class="site-footer__copy">© {SITE_CONFIG.brandName} {SITE_CONFIG.year}</p>
+    <div class="footer-center">
+      <nav aria-label="Footer">
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </nav>
+      <p class="site-footer__copy">© {SITE_CONFIG.brandName} {SITE_CONFIG.year}</p>
+    </div>
 
     <div class="site-footer__socials" aria-label="Social links">
       {SITE_CONFIG.socials.map((social) => {
@@ -65,7 +73,7 @@ const emailHref = buildMailtoUrl(CTA_FOOTER_CONTENT.ctaSubject);
           </svg>
         );
 
-        return social.url ? (
+        return (
           <a
             href={social.url}
             class="site-footer__social"
@@ -75,15 +83,6 @@ const emailHref = buildMailtoUrl(CTA_FOOTER_CONTENT.ctaSubject);
           >
             {icon}
           </a>
-        ) : (
-          <span
-            class="site-footer__social site-footer__social--unset"
-            role="img"
-            aria-label={`${social.label} (URL not configured yet)`}
-            title={`${social.label} (configure URL in src/config/site.ts)`}
-          >
-            {icon}
-          </span>
         );
       })}
     </div>

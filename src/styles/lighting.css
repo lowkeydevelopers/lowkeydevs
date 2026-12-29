@@ -1,0 +1,142 @@
+/* Use the same light on all photographs, below the existing edge gradients. */
+:root {
+  --photo-light: none;
+  --horizon: transparent;
+  --sun: transparent;
+  --sky: #24171c;
+  --sun-height: 59%;
+}
+
+:root[data-light="sunrise"] {
+  --photo-light: brightness(1.36) saturate(1.22) sepia(0.16);
+  --horizon: #ff944f9c;
+  --sun: #fff3cc;
+  --sky: #613934;
+}
+
+:root[data-light="day"] {
+  --photo-light: brightness(1.42) saturate(0.72) hue-rotate(-14deg);
+  --horizon: #ffd7a76b;
+  --sun: #fff8e5;
+  --sky: #434557;
+  --sun-height: 54%;
+}
+
+:root[data-light="night"] {
+  --photo-light: brightness(0.66) saturate(0.79) hue-rotate(205deg);
+  --sky: #172443;
+  --horizon: #394f924d;
+  --bg-primary: #0a0b11;
+}
+
+.hero__image, .service-card__bg, .process__image, .pricing-card__bg-img, .cta-footer__image {
+  filter: var(--photo-light);
+  transition: filter 1.8s ease;
+}
+
+.service-card__bg {
+  transition: transform var(--dur-media) var(--ease-settle), filter 1.8s ease;
+}
+
+.hero__scrim::before,
+.cta-footer__scrim::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 71% var(--sun-height), var(--sun) 0.6%, transparent 1.5%),
+    radial-gradient(ellipse 33% 25% at 71% var(--sun-height), var(--horizon), transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.cta-footer__scrim { --sun-height: 56%; }
+
+:root:is([data-light="sunrise"], [data-light="day"]) .hero__scrim {
+  background: linear-gradient(180deg, #130e12bf, #23182091 39%, transparent 67%, var(--bg-primary));
+}
+
+@media (max-width: 767px) {
+  .hero__scrim { --sun-height: 68%; }
+}
+
+@media (max-height: 690px) {
+  .hero__scrim::before { opacity: 0.52; }
+}
+
+.footer-center {
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.footer-center nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px clamp(12px, 1.6vw, 24px);
+  font-size: 0.88rem;
+}
+
+.footer-center a {
+  padding: 8px 0;
+  transition: color var(--dur-hover) var(--ease-out-soft);
+}
+
+.footer-center a:is(:hover, :focus-visible), .info-email {
+  color: var(--warm-sunset);
+}
+
+.info-page {
+  padding-block: clamp(135px, 15vw, 210px) 58px;
+  background: radial-gradient(ellipse at 68% 0%, var(--sky), transparent 70%);
+}
+
+.info-page h1 {
+  font-size: clamp(2.6rem, 6.1vw, 5.8rem);
+  line-height: 1.04;
+  font-weight: 500;
+  letter-spacing: var(--tracking-hero);
+}
+
+.info-page p {
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 55ch;
+}
+
+.info-page .info-intro {
+  margin-block: 28px;
+  font-size: clamp(1.25rem, 2.3vw, 2rem);
+  max-width: 38ch;
+  color: var(--text-primary);
+  line-height: 1.34;
+  letter-spacing: -0.035em;
+}
+
+.info-email {
+  display: inline-block;
+  font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.info-page section {
+  margin-top: 48px;
+  padding-top: 30px;
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 20px;
+}
+
+.info-page h2 {
+  font-weight: 500;
+  letter-spacing: var(--tracking-card);
+  line-height: 1.2;
+}
+
+@media (max-width: 767px) {
+  .info-page section { grid-template-columns: 1fr; }
+}

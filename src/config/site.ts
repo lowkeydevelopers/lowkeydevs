@@ -1,11 +1,3 @@
-/**
- * Central configuration file for Lowkeydevs.
- *
- * Replace the placeholder contact email, social URLs, portfolio items,
- * testimonials, and pricing details here. Every component reads from
- * this file so no copy is duplicated across templates.
- */
-
 export interface NavItem {
   label: string;
   href: string;
@@ -14,19 +6,8 @@ export interface NavItem {
 export interface SocialLink {
   id: 'instagram' | 'x' | 'linkedin';
   label: string;
-  /** Leave empty until the official profile URL is ready. */
+  /** Use the platform homepage until the official profile is ready. */
   url: string;
-}
-
-export interface ProjectItem {
-  id: string;
-  title: string;
-  description: string;
-  /** Solid placeholder color until final project imagery is supplied. */
-  placeholderColor: string;
-  /** Optional external link or case study URL. Leave empty for static placeholder. */
-  href?: string;
-  featured?: boolean;
 }
 
 export interface PricingPlan {
@@ -54,13 +35,7 @@ export interface FaqItem {
 export const SITE_CONFIG = {
   brandName: 'Lowkeydevs',
   year: 2026,
-  /**
-   * PLACEHOLDER EMAIL ADDRESS:
-   * Replace this single value with the live studio inbox before launch.
-   * All mailto buttons across navigation, hero, pricing, and footer inherit it.
-   */
-  contactEmail: 'hello@lowkeydevs.com',
-  siteUrl: 'https://lowkeydevs.com',
+  contactEmail: 'info@lowkeydevs.com',
   meta: {
     title: 'Lowkeydevs | Websites and custom software',
     description:
@@ -69,14 +44,14 @@ export const SITE_CONFIG = {
   },
   nav: [
     { label: 'Services', href: '#services' },
-    { label: 'Work', href: '#work' },
+    { label: 'About', href: '/about/' },
     { label: 'Pricing', href: '#pricing' },
     { label: 'FAQ', href: '#faq' },
   ] satisfies NavItem[],
   socials: [
-    { id: 'instagram', label: 'Instagram', url: '' },
-    { id: 'x', label: 'X', url: '' },
-    { id: 'linkedin', label: 'LinkedIn', url: '' },
+    { id: 'instagram', label: 'Instagram', url: 'https://instagram.com/' },
+    { id: 'x', label: 'X', url: 'https://x.com/' },
+    { id: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com/' },
   ] satisfies SocialLink[],
 };
 
@@ -131,32 +106,6 @@ export const SERVICES_CONTENT = {
   ],
 };
 
-export const WORK_CONTENT = {
-  heading: 'Selected work',
-  caption: 'A few recent projects',
-  projects: [
-    {
-      id: 'project-1',
-      title: 'Lorem ipsum',
-      description: 'Lorem ipsum dolor sit amet.',
-      placeholderColor: '#BDB3AB',
-      featured: true,
-    },
-    {
-      id: 'project-2',
-      title: 'Dolor sit amet',
-      description: 'Lorem ipsum dolor sit amet.',
-      placeholderColor: '#996B5B',
-    },
-    {
-      id: 'project-3',
-      title: 'Consectetur',
-      description: 'Lorem ipsum dolor sit amet.',
-      placeholderColor: '#57434A',
-    },
-  ] as ProjectItem[],
-};
-
 export const HOW_WE_WORK_CONTENT = {
   eyebrow: 'How we work',
   headingLines: ['Show us what’s', 'slowing you down.'],
@@ -176,9 +125,10 @@ export const PRICING_CONTENT = {
       price: '₹10,000',
       tagline: 'A simple way to get online.',
       features: [
-        'Single-page website',
-        'Mobile-friendly design',
-        'Email contact link',
+        'One page for your services, story and contact details',
+        'Layout adapted for phones and desktops',
+        'Email links with a prefilled enquiry subject',
+        'Page title and description for search results',
       ],
       ctaLabel: 'Start a project',
       emailSubject: 'Enquiry: Quick launch (₹10,000)',
@@ -189,9 +139,10 @@ export const PRICING_CONTENT = {
       price: '₹25,000',
       tagline: 'A full website for your business.',
       features: [
-        'Custom multi-page design',
-        'Responsive development',
-        'Contact form integration',
+        'Custom layouts for your main pages',
+        'Responsive navigation and mobile layouts',
+        'Contact form connected to your inbox',
+        'Search titles, descriptions and sharing previews',
       ],
       ctaLabel: 'Start a project',
       emailSubject: 'Enquiry: Complete build (₹25,000)',
@@ -203,9 +154,10 @@ export const PRICING_CONTENT = {
       price: 'Let’s talk',
       tagline: 'For a workflow unique to your team.',
       features: [
-        'Project scoping',
-        'Custom tools and integrations',
-        'Quote based on your brief',
+        'A walkthrough of your current workflow',
+        'A plan for tools, data and integrations',
+        'A working version for your team to try',
+        'Testing and handover tailored to your setup',
       ],
       ctaLabel: 'Discuss by email',
       emailSubject: 'Enquiry: Custom software project',
@@ -217,22 +169,19 @@ export const TESTIMONIALS_CONTENT = {
   eyebrow: 'Client feedback',
   items: [
     {
-      quote:
-        '“Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco.”',
-      author: 'Lorem ipsum',
-      role: 'Dolor sit amet',
+      quote: '“The team completed the work on time. I’m happy with the result and how they worked with us.”',
+      author: 'Dheeraj Goel',
+      role: 'Mamta Collections',
     },
     {
-      quote:
-        '“Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur.”',
-      author: 'Consectetur adipiscing',
-      role: 'Sed do eiusmod',
+      quote: '“I’m amazed by the Google Sheets integration. I don’t have to do the maths manually anymore.”',
+      author: 'Ratan Singh',
+      role: 'SSS',
     },
     {
-      quote:
-        '“Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam nisi ut aliquid.”',
-      author: 'Tempor incididunt',
-      role: 'Labore et dolore',
+      quote: '“The results portal runs smoothly even with 50 students logging in at once.”',
+      author: 'Er. Nitish',
+      role: 'SRGC',
     },
   ] satisfies TestimonialItem[],
 };
@@ -270,6 +219,6 @@ export const FAQ_CONTENT = {
 
 export const CTA_FOOTER_CONTENT = {
   heading: 'Tell us what you’re working on.',
-  ctaLabel: 'Email us',
+  ctaLabel: SITE_CONFIG.contactEmail,
   ctaSubject: 'Project enquiry for Lowkeydevs',
 };
