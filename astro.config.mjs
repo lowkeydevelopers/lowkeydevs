@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://lkdf.vercel.app',
+  site: 'https://www.lowkeydevs.com',
   compressHTML: true,
   build: {
     inlineStylesheets: 'auto',

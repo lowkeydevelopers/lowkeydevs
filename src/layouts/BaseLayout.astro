@@ -29,6 +29,7 @@ const {
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const shareImageUrl = ogImage && new URL(ogImage, Astro.site).href;
 ---
 
 <!doctype html>
@@ -73,11 +74,11 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={SITE_CONFIG.meta.ogLocale} />
-    {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site).toString()} />}
+    {shareImageUrl && <meta property="og:image" content={shareImageUrl} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {ogImage && <meta name="twitter:image" content={new URL(ogImage, Astro.site).toString()} />}
+    {shareImageUrl && <meta name="twitter:image" content={shareImageUrl} />}
 
     {preloadHero && desktopHeroHref && (
       <link

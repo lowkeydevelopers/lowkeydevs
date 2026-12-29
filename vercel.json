@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "lkdf.vercel.app" }],
+      "destination": "https://www.lowkeydevs.com/:path*",
+      "permanent": true
+    }
+  ]
 }

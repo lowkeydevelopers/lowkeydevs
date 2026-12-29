@@ -19,7 +19,7 @@ npm run preview
 
 ## Where to Edit Content
 
-Edit About, Contact, Privacy and Terms in `src/pages/[page].astro`. Set `SITE_URL` at build time after connecting the custom domain. Canonical URLs, sharing metadata, robots.txt and the sitemap default to https://lkdf.vercel.app.
+Edit About, Contact, Privacy and Terms in `src/pages/[page].astro`. Canonical URLs, sharing metadata, robots.txt and the sitemap use the production site configured in `astro.config.mjs` (https://www.lowkeydevs.com).
 
 - [`src/config/site.ts`](src/config/site.ts)
   - Update the shared enquiry address in `SITE_CONFIG.contactEmail`.
