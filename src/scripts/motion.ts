@@ -1,53 +1,67 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let lenis: Lenis | undefined;
 
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function focusDestination(target: HTMLElement) {
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+}
 
-let lenisInstance: Lenis | null = null;
+function initScroll() {
+  function configureScroll() {
+    lenis?.destroy();
+    lenis = undefined;
+    if (reducedMotion.matches) return;
 
-function initSmoothScroll() {
-  if (prefersReducedMotion) return;
-
-  lenisInstance = new Lenis({
-    lerp: 0.085,
-    smoothWheel: true,
-    syncTouch: false,
-    touchMultiplier: 1.0,
-    anchors: false,
+    lenis = new Lenis({
+      autoRaf: true,
+      lerp: 0.16,
+      // Drop outstanding wheel travel as soon as the user reverses direction.
+      virtualScroll: ({ event, deltaY }) => {
+        if (event.type === 'wheel' && lenis && (lenis.targetScroll - lenis.animatedScroll) * deltaY < 0) {
+          lenis.reset();
+        }
+        return true;
+      },
+    });
+  }
+  configureScroll();
+  reducedMotion.addEventListener('change', configureScroll);
+  window.addEventListener('popstate', () => {
+    lenis?.reset();
+    // Let the browser restore the exact scroll position for each history entry.
+    const destination = document.getElementById(location.hash.slice(1) || 'top');
+    if (destination) focusDestination(destination);
+  });
+  window.addEventListener('keydown', (event) => {
+    if (['Home', 'End', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', ' ', 'Tab'].includes(event.key)) {
+      lenis?.reset();
+    }
   });
 
-  lenisInstance.on('scroll', ScrollTrigger.update);
+  // Drawer links close and unlock scrolling before the click bubbles here.
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const anchor = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!anchor || !anchor.hash) return;
+    const target = document.getElementById(anchor.hash.slice(1));
+    if (!target) return;
 
-  const onTick = (time: number) => {
-    lenisInstance?.raf(time * 1000);
-  };
-  gsap.ticker.add(onTick);
-  gsap.ticker.lagSmoothing(0);
+    event.preventDefault();
+    if (location.hash !== anchor.hash) history.pushState(null, '', anchor.hash);
+    focusDestination(target);
+    if (!lenis) {
+      target.scrollIntoView();
+      return;
+    }
 
-  // Smooth anchor scrolling preserving native focus and hash updates
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener('click', (event) => {
-      const targetId = anchor.getAttribute('href');
-      if (!targetId || targetId === '#') return;
-      const targetEl = targetId === '#top' ? document.body : document.querySelector<HTMLElement>(targetId);
-      if (!targetEl) return;
-
-      event.preventDefault();
-      if (lenisInstance) {
-        lenisInstance.scrollTo(targetId === '#top' ? 0 : targetEl, {
-          offset: targetId === '#top' ? 0 : -56,
-          duration: 1.05,
-        });
-      } else {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-
-      if (targetId !== '#top') {
-        window.history.pushState(null, '', targetId);
-      }
+    const distance = Math.abs(target.getBoundingClientRect().top);
+    lenis.scrollTo(target, {
+      duration: Math.min(1.12, 0.29 + 0.34 * Math.sqrt(distance / innerHeight)),
+      easing: gsap.parseEase(distance > 2 * innerHeight ? 'sine.inOut' : 'power1.inOut'),
+      immediate: distance < 8 || anchor.hash === '#main-content',
     });
   });
 }
@@ -55,694 +69,337 @@ function initSmoothScroll() {
 function initNav() {
   const nav = document.querySelector<HTMLElement>('[data-site-nav]');
   if (!nav) return;
-
-  const updateNavState = () => {
-    const y = window.scrollY;
+  let turningPoint = Math.max(0, scrollY);
+  let hidden = turningPoint > 96;
+  const update = () => {
+    const y = Math.max(0, scrollY);
+    // Measure from the last change in direction, even for subpixel trackpad input.
+    turningPoint = hidden ? Math.max(turningPoint, y) : Math.min(turningPoint, y);
+    if (y <= 48 || (hidden && turningPoint - y > 14)) {
+      hidden = false;
+      turningPoint = y;
+    } else if (!hidden && y > 96 && y - turningPoint > 36) {
+      hidden = true;
+      turningPoint = y;
+    }
     nav.classList.toggle('is-scrolled', y > 24);
-    nav.classList.toggle('is-hidden', y > 60);
+    nav.classList.toggle('is-hidden', hidden);
   };
-  updateNavState();
-  window.addEventListener('scroll', updateNavState, { passive: true });
-  lenisInstance?.on('scroll', updateNavState);
+  update();
+  window.addEventListener('scroll', update, { passive: true });
 }
 
 function initMobileMenu() {
-  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
-  if (!toggleBtn || !drawer) return;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const drawer = document.querySelector<HTMLDialogElement>('[data-mobile-drawer]');
+  if (!toggle || !drawer) return;
 
-  const panel = drawer.querySelector<HTMLElement>('.mobile-drawer__panel');
-  const closeTriggers = drawer.querySelectorAll<HTMLElement>('[data-menu-close]');
-  const menuLinks = drawer.querySelectorAll<HTMLElement>('[data-menu-link]');
-  let lastFocused: HTMLElement | null = null;
-  let isOpen = false;
-
-  const getFocusable = () =>
-    Array.from(
-      drawer.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      )
-    );
-
-  const openMenu = () => {
-    if (isOpen) return;
-    isOpen = true;
-    lastFocused = document.activeElement as HTMLElement | null;
-    drawer.hidden = false;
-    toggleBtn.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-    lenisInstance?.stop();
-
-    if (!prefersReducedMotion && panel) {
-      gsap.fromTo(
-        drawer,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.32, ease: 'power2.out' }
-      );
-      gsap.fromTo(
-        panel.querySelectorAll('.mobile-drawer__link, .mobile-drawer__footer'),
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.48, stagger: 0.05, ease: 'power3.out', delay: 0.06 }
-      );
-    }
-
-    const firstClose = drawer.querySelector<HTMLElement>('.mobile-drawer__close');
-    firstClose?.focus();
+  const close = () => {
+    if (!drawer.open) return;
+    drawer.close();
+    toggle.setAttribute('aria-expanded', 'false');
+    lenis?.start();
   };
+  toggle.addEventListener('click', () => {
+    lenis?.stop();
+    toggle.setAttribute('aria-expanded', 'true');
+    drawer.showModal();
+  });
+  drawer.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
+  });
+  drawer.querySelectorAll('[data-menu-close], [data-menu-link]').forEach((link) => {
+    link.addEventListener('click', close);
+  });
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+    if (event.matches) close();
+  });
+}
 
-  const closeMenu = () => {
-    if (!isOpen) return;
-    isOpen = false;
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-    lenisInstance?.start();
+function designDemo(card: HTMLElement) {
+  const cursor = card.querySelector<HTMLElement>('[data-design-cursor]')!;
+  const palette = cursor.parentElement!;
+  const swatches = Array.from(card.querySelectorAll<HTMLElement>('[data-swatch-index]'));
+  const label = card.querySelector<HTMLElement>('[data-swatch-label]')!;
+  const dot = card.querySelector<HTMLElement>('[data-swatch-dot]')!;
+  const glyph = card.querySelector<HTMLElement>('[data-design-glyph]')!;
+  const selected = Math.max(0, swatches.findIndex((swatch) => swatch.classList.contains('is-selected')));
+  const position = (swatch: HTMLElement) => swatch.offsetLeft + swatch.offsetWidth * 0.56;
 
-    const finish = () => {
-      drawer.hidden = true;
-      lastFocused?.focus();
+  const timeline = gsap.timeline({ paused: true, repeat: -1 });
+  timeline.set(cursor, { x: () => position(swatches[selected]) });
+  for (let i = 1; i <= swatches.length; i++) {
+    const index = (selected + i) % swatches.length;
+    const swatch = swatches[index];
+    const color = swatch.dataset.swatchHex!;
+    const select = () => {
+      swatches.forEach((item) => item.classList.toggle('is-selected', item === swatch));
+      label.textContent = swatch.dataset.swatchName!;
+      dot.style.backgroundColor = color;
+      glyph.style.color = index >= 3 ? 'var(--text-primary)' : color;
+      glyph.style.textShadow = index >= 3 ? `0 0 28px ${color}` : 'none';
     };
+    timeline
+      .to(cursor, {
+        x: () => position(swatch),
+        duration: index === 0 ? 0.76 : 0.46,
+        ease: 'power2.inOut',
+      }, '+=1.62')
+      .call(select)
+      .to(cursor, { scale: 0.84, duration: 0.09, yoyo: true, repeat: 1 })
+      .addLabel('swatch-' + index);
 
-    if (!prefersReducedMotion) {
-      gsap.to(drawer, { opacity: 0, duration: 0.24, ease: 'power2.in', onComplete: finish });
-    } else {
-      finish();
+    // Hand the demo to the visitor, then continue from their last colour.
+    swatch.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      timeline.timeScale(0).seek('swatch-' + index, true);
+      select();
+    });
+  }
+  palette.addEventListener('pointerleave', () => timeline.timeScale(1));
+  // Cursor coordinates belong to the untransformed palette, including after rotation.
+  const resize = new ResizeObserver(() => {
+    const time = timeline.time();
+    timeline.invalidate().time(time, true);
+  });
+  resize.observe(palette);
+  return timeline;
+}
+
+function editorDemo(card: HTMLElement) {
+  const typed = card.querySelector<HTMLElement>('[data-dev-typed]')!;
+  const lines = [
+    Array.from(typed.children),
+    [['punct', '<'], ['tag', 'section'], ['text', ' id='], ['accent', '"work"'], ['punct', '>']],
+    [['punct', '<'], ['tag', 'a'], ['text', ' href='], ['accent', '"#faq"'], ['punct', '>'],
+      ['text', 'FAQ'], ['punct', '</'], ['tag', 'a'], ['punct', '>']],
+  ].map((line) => line.map((part) => {
+    if (part instanceof Element) return part;
+    const span = document.createElement('span');
+    span.className = 'tok-' + part[0];
+    span.textContent = part[1];
+    return span;
+  }));
+
+  // Keep the token nodes intact. One monospace cell per step moves the caret with the text.
+  const timeline = gsap.timeline({ paused: true, repeat: -1 });
+  for (const line of lines) {
+    const length = line.reduce((total, token) => total + token.textContent!.length, 0);
+    timeline
+      .call(() => typed.replaceChildren(...line))
+      .fromTo(typed, { width: '0ch' }, {
+        width: length + 'ch',
+        ease: 'steps(' + length + ')',
+        duration: length * 0.056,
+        immediateRender: false,
+      })
+      .to(typed, { width: '0ch', duration: length * 0.021, ease: 'steps(' + length + ')' }, '+=3.25')
+      .to({}, { duration: 0.18 });
+  }
+  return timeline;
+}
+
+function workflowDemo(card: HTMLElement) {
+  const steps = Array.from(card.querySelectorAll<HTMLElement>('[data-workflow-step]'));
+  const pulse = card.querySelector<HTMLElement>('[data-workflow-pulse]')!;
+  const timeline = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 3.35 });
+  timeline.call(() => steps.forEach((step) => step.classList.remove('is-done')));
+  steps.forEach((step, index) => {
+    timeline.call(() => step.classList.add('is-active'), [], index === 0 ? 0.6 : '>');
+    timeline.call(() => {
+      step.classList.remove('is-active');
+      step.classList.add('is-done');
+    }, [], '+=0.38');
+    if (index === steps.length - 1) return;
+
+    const segment = 100 / (steps.length - 1);
+    timeline
+      .fromTo(pulse, { yPercent: index * segment - 100, opacity: 1 }, {
+        yPercent: (index + 1) * segment - 100,
+        duration: 0.46,
+        ease: 'power1.inOut',
+        immediateRender: false,
+      })
+      .set(pulse, { opacity: 0 });
+  });
+  return timeline;
+}
+
+function initServiceDemos() {
+  const demos = new Map<HTMLElement, gsap.core.Timeline>();
+  const visible = new Set<Element>();
+  const update = () => {
+    for (const [card, timeline] of demos) {
+      const play = visible.has(card) && !document.hidden && !reducedMotion.matches;
+      timeline.paused(!play);
+      card.classList.toggle('is-playing', play);
     }
   };
-
-  toggleBtn.addEventListener('click', openMenu);
-  closeTriggers.forEach((el) => el.addEventListener('click', closeMenu));
-  menuLinks.forEach((el) => el.addEventListener('click', closeMenu));
-
-  document.addEventListener('keydown', (event) => {
-    if (!isOpen) return;
-    if (event.key === 'Escape') {
-      closeMenu();
-      return;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.18) visible.add(entry.target);
+      else visible.delete(entry.target);
     }
-    if (event.key === 'Tab') {
-      const focusable = getFocusable();
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+    update();
+  }, { threshold: 0.18 });
+
+  document.querySelectorAll<HTMLElement>('[data-service-card]').forEach((card) => {
+    switch (card.dataset.serviceCard) {
+      case 'design': demos.set(card, designDemo(card)); break;
+      case 'development': demos.set(card, editorDemo(card)); break;
+      case 'software': demos.set(card, workflowDemo(card)); break;
     }
+    observer.observe(card);
   });
-}
-
-function initHeroEntrance() {
-  if (prefersReducedMotion) return;
-
-  const nav = document.querySelector<HTMLElement>('[data-site-nav]');
-  const heroLines = document.querySelectorAll<HTMLElement>('[data-hero-line]');
-  const support = document.querySelector<HTMLElement>('[data-hero-reveal="support"]');
-  const cta = document.querySelector<HTMLElement>('[data-hero-reveal="cta"]');
-  const scrollHint = document.querySelector<HTMLElement>('[data-hero-reveal="scroll"]');
-
-  if (nav) gsap.set(nav, { opacity: 0, y: -10 });
-  if (heroLines.length) gsap.set(heroLines, { opacity: 0, y: 24, filter: 'blur(6px)' });
-  if (support) gsap.set(support, { opacity: 0, y: 14, filter: 'blur(4px)' });
-  if (cta) gsap.set(cta, { opacity: 0, y: 12 });
-  if (scrollHint) gsap.set(scrollHint, { opacity: 0, y: 8 });
-
-  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-  if (nav) {
-    tl.to(nav, { opacity: 1, y: 0, duration: 0.72, clearProps: 'transform' }, 0.08);
-  }
-  if (heroLines.length) {
-    tl.to(
-      heroLines,
-      {
-        opacity: 1,
-        y: 0,
-        filter: 'blur(0px)',
-        duration: 0.96,
-        stagger: 0.08,
-        clearProps: 'filter,transform',
-      },
-      0.16
-    );
-  }
-  if (support) {
-    tl.to(
-      support,
-      { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.85, clearProps: 'filter,transform' },
-      0.48
-    );
-  }
-  if (cta) {
-    tl.to(cta, { opacity: 1, y: 0, duration: 0.76, clearProps: 'transform' }, 0.68);
-  }
-  if (scrollHint) {
-    tl.to(scrollHint, { opacity: 1, y: 0, duration: 0.68, clearProps: 'transform' }, 0.94);
-  }
-}
-
-function initScrollReveals() {
-  if (prefersReducedMotion) return;
-
-  // Line-based heading reveals
-  document.querySelectorAll<HTMLElement>('[data-reveal="lines"]').forEach((heading) => {
-    const lines = heading.querySelectorAll<HTMLElement>('.reveal-line');
-    if (!lines.length) return;
-    gsap.fromTo(
-      lines,
-      { opacity: 0, y: 22, filter: 'blur(6px)' },
-      {
-        opacity: 1,
-        y: 0,
-        filter: 'blur(0px)',
-        duration: 0.92,
-        stagger: 0.07,
-        ease: 'power3.out',
-        clearProps: 'filter,transform',
-        scrollTrigger: {
-          trigger: heading,
-          start: 'top 88%',
-          once: true,
-        },
-      }
-    );
-  });
-
-  // Supporting fade-up elements
-  document.querySelectorAll<HTMLElement>('[data-reveal="fade"]').forEach((el) => {
-    gsap.fromTo(
-      el,
-      { opacity: 0, y: 12 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.78,
-        ease: 'power3.out',
-        clearProps: 'transform',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 90%',
-          once: true,
-        },
-      }
-    );
-  });
-
-  // Image dissolve reveal
-  document.querySelectorAll<HTMLElement>('[data-reveal="image"]').forEach((el) => {
-    gsap.fromTo(
-      el,
-      { opacity: 0.35 },
-      {
-        opacity: 1,
-        duration: 1.05,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 88%',
-          once: true,
-        },
-      }
-    );
-  });
-
-  // Restrained card staggers grouped by parent grid
-  // Note: for .services__grid we animate opacity cleanly so inner CSS tilt/stagger transforms stay untouched
-  document.querySelectorAll<HTMLElement>('.services__grid').forEach((grid) => {
-    const cards = grid.querySelectorAll<HTMLElement>('[data-reveal="card"]');
-    if (!cards.length) return;
-    gsap.fromTo(
-      cards,
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: 0.9,
-        stagger: 0.12,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: grid,
-          start: 'top 86%',
-          once: true,
-        },
-      }
-    );
-  });
-
-  const standardGrids = document.querySelectorAll<HTMLElement>('.pricing__grid, .work__grid');
-  standardGrids.forEach((grid) => {
-    const cards = grid.querySelectorAll<HTMLElement>('[data-reveal="card"]');
-    if (!cards.length) return;
-    gsap.fromTo(
-      cards,
-      { opacity: 0, y: 18 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.84,
-        stagger: 0.09,
-        ease: 'power3.out',
-        clearProps: 'transform',
-        scrollTrigger: {
-          trigger: grid,
-          start: 'top 86%',
-          once: true,
-        },
-      }
-    );
-  });
-}
-
-function initServiceMicroInteractions() {
-  const designCard = document.querySelector<HTMLElement>('[data-service-card="design"]');
-  const devCard = document.querySelector<HTMLElement>('[data-service-card="development"]');
-  const softwareCard = document.querySelector<HTMLElement>('[data-service-card="software"]');
-
-  // Card A: Continuous palette-selector choreography (cursor glides swatch-to-swatch, tints specimen & updates label)
-  if (designCard) {
-    const cursor = designCard.querySelector<HTMLElement>('[data-design-cursor]');
-    const swatches = Array.from(designCard.querySelectorAll<HTMLElement>('[data-swatch-index]'));
-    const labelEl = designCard.querySelector<HTMLElement>('[data-swatch-label]');
-    const dotEl = designCard.querySelector<HTMLElement>('[data-swatch-dot]');
-    const glyphEl = designCard.querySelector<HTMLElement>('[data-design-glyph]');
-
-    const applySwatch = (idx: number) => {
-      swatches.forEach((sw, i) => sw.classList.toggle('is-selected', i === idx));
-      const active = swatches[idx];
-      if (!active) return;
-      const name = active.dataset.swatchName || '';
-      const hex = active.dataset.swatchHex || '#F3EEE9';
-      if (labelEl) labelEl.textContent = name;
-      if (dotEl) dotEl.style.backgroundColor = hex;
-      if (glyphEl) {
-        // Keep Aa legible on dark card while subtly warming toward the selected swatch
-        glyphEl.style.color = idx >= 3 ? '#F3EEE9' : hex;
-        glyphEl.style.textShadow = idx >= 3 ? `0 0 28px ${hex}` : 'none';
-      }
-    };
-
-    const getDeltaToSwatch = (swatch: HTMLElement) => {
-      if (!cursor) return { dx: 0, dy: 0 };
-      // Use unrotated local coordinates inside .ui-specimen__swatches so tilt/hover never skews targeting
-      const baseLeft = cursor.offsetLeft;
-      const baseTop = cursor.offsetTop;
-      const tipX = baseLeft + 4;
-      const tipY = baseTop + 3;
-      const targetX = swatch.offsetLeft + swatch.offsetWidth * 0.56;
-      const targetY = swatch.offsetTop + swatch.offsetHeight * 0.56;
-      return { dx: targetX - tipX, dy: targetY - tipY };
-    };
-
-    if (prefersReducedMotion) {
-      applySwatch(3);
-      if (cursor && swatches[3]) {
-        const { dx, dy } = getDeltaToSwatch(swatches[3]);
-        gsap.set(cursor, { x: dx, y: dy });
-      }
-    } else if (cursor && swatches.length) {
-      let currentIdx = 3;
-      let timerId: number | undefined;
-      let paused = false;
-
-      const stepSequence = [0, 1, 2, 3, 4];
-      let seqPos = 3;
-
-      const moveToNext = () => {
-        if (paused) return;
-        seqPos = (seqPos + 1) % stepSequence.length;
-        const targetIdx = stepSequence[seqPos];
-        const target = swatches[targetIdx];
-        if (!target) return;
-
-        // Compute relative to current resting position on every step (handles resize & tilt cleanly)
-        const { dx, dy } = getDeltaToSwatch(target);
-        gsap.to(cursor, {
-          x: dx,
-          y: dy,
-          duration: 0.92,
-          ease: 'power3.inOut',
-          onComplete: () => {
-            if (paused) return;
-            currentIdx = targetIdx;
-            applySwatch(currentIdx);
-            gsap.to(cursor, { scale: 0.86, duration: 0.11, yoyo: true, repeat: 1 });
-            timerId = window.setTimeout(moveToNext, 1350);
-          },
-        });
-      };
-
-      // Position cursor cleanly on swatch 3 initially, then start continuous loop
-      requestAnimationFrame(() => {
-        applySwatch(currentIdx);
-        const initial = getDeltaToSwatch(swatches[currentIdx]);
-        gsap.set(cursor, { x: initial.dx, y: initial.dy });
-        timerId = window.setTimeout(moveToNext, 1200);
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          paused = true;
-          if (timerId) window.clearTimeout(timerId);
-        } else {
-          paused = false;
-          timerId = window.setTimeout(moveToNext, 500);
-        }
-      });
-    }
-  }
-
-  // Card B: Continuous code-editor typing loop using JetBrains Mono tokens
-  if (devCard) {
-    const typedEl = devCard.querySelector<HTMLElement>('[data-dev-typed]');
-
-    if (typedEl && !prefersReducedMotion) {
-      type CodeToken = { cls: string; text: string };
-      const snippets: CodeToken[][] = [
-        [
-          { cls: 'tok-punct', text: '<' },
-          { cls: 'tok-tag', text: 'button' },
-          { cls: 'tok-punct', text: '>' },
-          { cls: 'tok-accent', text: 'Start' },
-          { cls: 'tok-punct', text: '</' },
-          { cls: 'tok-tag', text: 'button' },
-          { cls: 'tok-punct', text: '>' },
-        ],
-        [
-          { cls: 'tok-punct', text: '<' },
-          { cls: 'tok-tag', text: 'section' },
-          { cls: 'tok-text', text: ' id=' },
-          { cls: 'tok-accent', text: '"work"' },
-          { cls: 'tok-punct', text: '>' },
-        ],
-        [
-          { cls: 'tok-punct', text: '<' },
-          { cls: 'tok-tag', text: 'a' },
-          { cls: 'tok-text', text: ' href=' },
-          { cls: 'tok-accent', text: '"#faq"' },
-          { cls: 'tok-punct', text: '>' },
-          { cls: 'tok-text', text: 'FAQ' },
-          { cls: 'tok-punct', text: '</' },
-          { cls: 'tok-tag', text: 'a' },
-          { cls: 'tok-punct', text: '>' },
-        ],
-      ];
-
-      const renderTokensSlice = (tokens: CodeToken[], count: number) => {
-        const frag = document.createDocumentFragment();
-        let remaining = count;
-        for (const tok of tokens) {
-          if (remaining <= 0) break;
-          const slice = tok.text.slice(0, remaining);
-          const span = document.createElement('span');
-          span.className = tok.cls;
-          span.textContent = slice;
-          frag.appendChild(span);
-          remaining -= slice.length;
-        }
-        typedEl.replaceChildren(frag);
-      };
-
-      const totalLen = (tokens: CodeToken[]) => tokens.reduce((sum, t) => sum + t.text.length, 0);
-
-      let snippetIdx = 0;
-      let charCount = totalLen(snippets[0]);
-      let phase: 'hold' | 'erase' | 'type' = 'hold';
-      let timeoutId: number | undefined;
-
-      const tick = () => {
-        if (document.hidden) {
-          timeoutId = window.setTimeout(tick, 400);
-          return;
-        }
-        const tokens = snippets[snippetIdx];
-        const maxLen = totalLen(tokens);
-
-        if (phase === 'hold') {
-          phase = 'erase';
-          timeoutId = window.setTimeout(tick, 1850);
-          return;
-        }
-        if (phase === 'erase') {
-          charCount = Math.max(0, charCount - 1);
-          renderTokensSlice(tokens, charCount);
-          if (charCount === 0) {
-            snippetIdx = (snippetIdx + 1) % snippets.length;
-            phase = 'type';
-            timeoutId = window.setTimeout(tick, 280);
-          } else {
-            timeoutId = window.setTimeout(tick, 32);
-          }
-          return;
-        }
-        charCount = Math.min(maxLen, charCount + 1);
-        renderTokensSlice(snippets[snippetIdx], charCount);
-        if (charCount === maxLen) {
-          phase = 'hold';
-          timeoutId = window.setTimeout(tick, 2200);
-        } else {
-          timeoutId = window.setTimeout(tick, 58);
-        }
-      };
-
-      timeoutId = window.setTimeout(tick, 1200);
-      window.addEventListener('beforeunload', () => {
-        if (timeoutId) window.clearTimeout(timeoutId);
-      });
-    }
-  }
-
-  // Card C: Continuous automation workflow loop with traveling connector pulse
-  if (softwareCard) {
-    const steps = Array.from(softwareCard.querySelectorAll<HTMLElement>('[data-workflow-step]'));
-    const pulse = softwareCard.querySelector<HTMLElement>('[data-workflow-pulse]');
-
-    if (prefersReducedMotion) {
-      steps.forEach((step) => step.classList.add('is-done'));
-    } else if (steps.length) {
-      const clearSteps = () => {
-        steps.forEach((s) => {
-          s.classList.remove('is-active', 'is-done');
-        });
-      };
-
-      const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.7 });
-      if (pulse) {
-        tl.set(pulse, { y: '-100%', opacity: 0 });
-      }
-      tl.call(clearSteps);
-      tl.to({}, { duration: 0.35 });
-
-      // Step 0 activates -> completes
-      tl.call(() => steps[0].classList.add('is-active'));
-      tl.to({}, { duration: 0.42 });
-      tl.call(() => {
-        steps[0].classList.remove('is-active');
-        steps[0].classList.add('is-done');
-      });
-
-      // Pulse travels to step 1
-      if (pulse) {
-        tl.fromTo(
-          pulse,
-          { y: '-80%', opacity: 0 },
-          { y: '100%', opacity: 1, duration: 0.58, ease: 'power2.inOut' }
-        );
-      }
-      tl.call(() => steps[1].classList.add('is-active'));
-      tl.to({}, { duration: 0.42 });
-      tl.call(() => {
-        steps[1].classList.remove('is-active');
-        steps[1].classList.add('is-done');
-      });
-
-      // Pulse travels to step 2
-      if (pulse) {
-        tl.fromTo(
-          pulse,
-          { y: '100%', opacity: 1 },
-          { y: '290%', opacity: 0, duration: 0.58, ease: 'power2.inOut' }
-        );
-      }
-      tl.call(() => steps[2].classList.add('is-active'));
-      tl.to({}, { duration: 0.42 });
-      tl.call(() => {
-        steps[2].classList.remove('is-active');
-        steps[2].classList.add('is-done');
-      });
-
-      // Hold all 3 completed cleanly before cycling to next enquiry
-      tl.to({}, { duration: 1.75 });
-    }
-  }
+  document.addEventListener('visibilitychange', update);
+  reducedMotion.addEventListener('change', update);
 }
 
 function initTestimonials() {
   const root = document.querySelector<HTMLElement>('[data-testimonials]');
   if (!root) return;
-
+  const stage = root.querySelector<HTMLElement>('.testimonials__stage')!;
   const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-testimonial-slide]'));
   const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-testimonial-dot]'));
-  const status = root.querySelector<HTMLElement>('[data-testimonial-status]');
+  const status = root.querySelector<HTMLElement>('[data-testimonial-status]')!;
   if (slides.length < 2) return;
 
-  let activeIndex = 0;
+  let current = 0;
+  let requested = 0;
+  let drag: { id: number; x: number; y: number; time: number; horizontal: boolean } | undefined;
+  const show = () => {
+    current = requested;
+    slides.forEach((slide, index) => {
+      slide.classList.toggle('is-active', index === current);
+      slide.setAttribute('aria-hidden', String(index !== current));
+    });
+    status.textContent = `Showing testimonial ${current + 1} of ${slides.length}`;
+  };
 
-  const goTo = (nextIndex: number) => {
-    const normalized = (nextIndex + slides.length) % slides.length;
-    if (normalized === activeIndex) return;
-
-    slides[activeIndex].classList.remove('is-active');
-    slides[activeIndex].setAttribute('aria-hidden', 'true');
-    dots[activeIndex].classList.remove('is-active');
-    dots[activeIndex].setAttribute('aria-selected', 'false');
-
-    activeIndex = normalized;
-
-    slides[activeIndex].classList.add('is-active');
-    slides[activeIndex].setAttribute('aria-hidden', 'false');
-    dots[activeIndex].classList.add('is-active');
-    dots[activeIndex].setAttribute('aria-selected', 'true');
-
-    if (status) {
-      status.textContent = `Showing testimonial ${activeIndex + 1} of ${slides.length}`;
+  // Move one stage so two quotes can never print over each other.
+  const settle = () => {
+    gsap.to(stage, {
+      x: 0,
+      opacity: 1,
+      ease: 'power3.out',
+      duration: 0.32,
+      overwrite: true,
+      clearProps: 'transform,opacity',
+    });
+  };
+  const goTo = (index: number) => {
+    drag = undefined;
+    const direction = Math.sign(index - requested);
+    requested = (index + slides.length) % slides.length;
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === requested);
+      dot.setAttribute('aria-selected', String(i === requested));
+      dot.tabIndex = i === requested ? 0 : -1;
+    });
+    gsap.killTweensOf(stage);
+    if (reducedMotion.matches) {
+      show();
+      gsap.set(stage, { clearProps: 'transform,opacity' });
+    } else if (requested === current) {
+      settle();
+    } else {
+      const x = Number(gsap.getProperty(stage, 'x'));
+      gsap.to(stage, {
+        x: x - direction * 14,
+        opacity: 0,
+        ease: 'power1.in',
+        duration: Math.abs(x) > 12 ? 0.085 : 0.135,
+        onComplete: () => {
+          show();
+          gsap.set(stage, { x: direction * 26 });
+          settle();
+        },
+      });
     }
   };
 
-  dots.forEach((dot, idx) => {
-    dot.addEventListener('click', () => goTo(idx));
+  dots.forEach((dot, index) => dot.addEventListener('click', () => goTo(index)));
+  root.addEventListener('keydown', (event) => {
+    switch (event.key) {
+      case 'ArrowRight': goTo(requested + 1); break;
+      case 'ArrowLeft': goTo(requested - 1); break;
+      case 'Home': goTo(0); break;
+      case 'End': goTo(slides.length - 1); break;
+      default: return;
+    }
+    event.preventDefault();
+    dots[requested].focus({ preventScroll: true });
   });
 
-  // Keyboard support
-  root.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      goTo(activeIndex + 1);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      goTo(activeIndex - 1);
+  stage.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0 || requested !== current) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, horizontal: false };
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.horizontal) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+      if (Math.abs(dx) <= Math.abs(dy) * 1.25) {
+        drag = undefined;
+        return;
+      }
+      drag.horizontal = true;
+      gsap.killTweensOf(stage);
+    }
+    if (!reducedMotion.matches) {
+      gsap.set(stage, {
+        x: 82 * Math.tanh(dx / 85),
+        opacity: 1 - Math.min(0.28, Math.abs(dx) / 420),
+      });
     }
   });
-
-  // Touch swipe support
-  let touchStartX = 0;
-  let touchStartY = 0;
-  root.addEventListener(
-    'touchstart',
-    (event) => {
-      const touch = event.changedTouches[0];
-      touchStartX = touch.clientX;
-      touchStartY = touch.clientY;
-    },
-    { passive: true }
-  );
-  root.addEventListener(
-    'touchend',
-    (event) => {
-      const touch = event.changedTouches[0];
-      const deltaX = touch.clientX - touchStartX;
-      const deltaY = touch.clientY - touchStartY;
-      if (Math.abs(deltaX) > 42 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        goTo(deltaX < 0 ? activeIndex + 1 : activeIndex - 1);
-      }
-    },
-    { passive: true }
-  );
+  const finishDrag = (event: PointerEvent) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const { x, time, horizontal } = drag;
+    drag = undefined;
+    if (!horizontal) return;
+    const dx = event.clientX - x;
+    const speed = Math.abs(dx) / Math.max(1, event.timeStamp - time);
+    if (event.type === 'pointerup' && (Math.abs(dx) >= 44 || (Math.abs(dx) > 18 && speed > 0.4))) {
+      goTo(current - Math.sign(dx));
+    } else if (!reducedMotion.matches) {
+      settle();
+    }
+  };
+  stage.addEventListener('pointerup', finishDrag);
+  stage.addEventListener('pointercancel', finishDrag);
+  stage.addEventListener('lostpointercapture', finishDrag);
+  reducedMotion.addEventListener('change', () => {
+    drag = undefined;
+    if (reducedMotion.matches) goTo(requested);
+  });
 }
 
 function initFaq() {
-  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-faq-item]'));
-  if (!items.length) return;
-
-  const closeItem = (item: HTMLElement) => {
-    const trigger = item.querySelector<HTMLButtonElement>('[data-faq-trigger]');
-    const panel = item.querySelector<HTMLElement>('[data-faq-panel]');
-    if (!trigger || !panel || !item.classList.contains('is-open')) return;
-
-    item.classList.remove('is-open');
-    trigger.setAttribute('aria-expanded', 'false');
-
-    if (prefersReducedMotion) {
-      panel.hidden = true;
-      panel.style.height = '';
-      return;
-    }
-
-    panel.style.height = `${panel.scrollHeight}px`;
-    requestAnimationFrame(() => {
-      panel.style.height = '0px';
-    });
-
-    const onEnd = (e: TransitionEvent) => {
-      if (e.propertyName !== 'height') return;
-      panel.removeEventListener('transitionend', onEnd);
-      if (!item.classList.contains('is-open')) {
-        panel.hidden = true;
-        panel.style.height = '';
-      }
-    };
-    panel.addEventListener('transitionend', onEnd);
-  };
-
-  const openItem = (item: HTMLElement) => {
-    const trigger = item.querySelector<HTMLButtonElement>('[data-faq-trigger]');
-    const panel = item.querySelector<HTMLElement>('[data-faq-panel]');
-    if (!trigger || !panel || item.classList.contains('is-open')) return;
-
-    // Close any open sibling so accordion stays restrained and calm
-    items.forEach((other) => {
-      if (other !== item) closeItem(other);
-    });
-
-    panel.hidden = false;
-    item.classList.add('is-open');
-    trigger.setAttribute('aria-expanded', 'true');
-
-    if (prefersReducedMotion) {
-      panel.style.height = 'auto';
-      return;
-    }
-
-    const targetHeight = panel.scrollHeight;
-    panel.style.height = '0px';
-    requestAnimationFrame(() => {
-      panel.style.height = `${targetHeight}px`;
-    });
-
-    const onEnd = (e: TransitionEvent) => {
-      if (e.propertyName !== 'height') return;
-      panel.removeEventListener('transitionend', onEnd);
-      if (item.classList.contains('is-open')) {
-        panel.style.height = 'auto';
-      }
-    };
-    panel.addEventListener('transitionend', onEnd);
-  };
-
+  const items = document.querySelectorAll<HTMLElement>('[data-faq-item]');
   items.forEach((item) => {
-    const trigger = item.querySelector<HTMLButtonElement>('[data-faq-trigger]');
-    trigger?.addEventListener('click', () => {
-      if (item.classList.contains('is-open')) {
-        closeItem(item);
-      } else {
-        openItem(item);
-      }
+    const trigger = item.querySelector<HTMLButtonElement>('[data-faq-trigger]')!;
+    trigger.addEventListener('click', () => {
+      const opening = !item.classList.contains('is-open');
+      items.forEach((row) => {
+        const expanded = opening && row === item;
+        row.classList.toggle('is-open', expanded);
+        row.querySelector('[data-faq-trigger]')!.setAttribute('aria-expanded', String(expanded));
+        row.querySelector<HTMLElement>('[data-faq-panel]')!.inert = !expanded;
+      });
     });
   });
 }
 
-// Initialize everything on DOM ready
-initSmoothScroll();
-initNav();
-initMobileMenu();
-initHeroEntrance();
-initScrollReveals();
-initServiceMicroInteractions();
-initTestimonials();
-initFaq();
-
-// Refresh ScrollTrigger once images and webfont metrics settle
-window.addEventListener('load', () => {
-  ScrollTrigger.refresh();
-});
+if (document.querySelector('[data-site-nav]')) {
+  initScroll();
+  initNav();
+  initMobileMenu();
+  initServiceDemos();
+  initTestimonials();
+  initFaq();
+}

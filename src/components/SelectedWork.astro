@@ -39,7 +39,7 @@ const secondaryProjects = WORK_CONTENT.projects.filter((p) => p.id !== featuredP
             </div>
           </a>
         ) : (
-          <div class="work-card__link work-card__link--static" tabindex="0">
+          <div class="work-card__link work-card__link--static">
             <div class="work-card__media">
               <div
                 class="work-card__media-inner"
@@ -53,7 +53,6 @@ const secondaryProjects = WORK_CONTENT.projects.filter((p) => p.id !== featuredP
                 <h3 class="work-card__title">{featuredProject.title}</h3>
                 <p class="work-card__desc">{featuredProject.description}</p>
               </div>
-              <ArrowUpRight class="work-card__arrow" size={16} />
             </div>
           </div>
         )}
@@ -82,7 +81,7 @@ const secondaryProjects = WORK_CONTENT.projects.filter((p) => p.id !== featuredP
                 </div>
               </a>
             ) : (
-              <div class="work-card__link work-card__link--static" tabindex="0">
+              <div class="work-card__link work-card__link--static">
                 <div class="work-card__media">
                   <div
                     class="work-card__media-inner"
@@ -96,7 +95,6 @@ const secondaryProjects = WORK_CONTENT.projects.filter((p) => p.id !== featuredP
                     <h3 class="work-card__title">{project.title}</h3>
                     <p class="work-card__desc">{project.description}</p>
                   </div>
-                  <ArrowUpRight class="work-card__arrow" size={16} />
                 </div>
               </div>
             )}

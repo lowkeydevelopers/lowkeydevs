@@ -42,16 +42,13 @@ const emailHref = buildMailtoUrl('Project enquiry for Lowkeydevs');
   </div>
 </header>
 
-<div
+<dialog
   id="mobile-drawer"
   class="mobile-drawer"
-  role="dialog"
-  aria-modal="true"
   aria-label="Mobile navigation"
-  hidden
+  data-lenis-prevent
   data-mobile-drawer
 >
-  <div class="mobile-drawer__backdrop" data-menu-close></div>
   <div class="mobile-drawer__panel">
     <div class="mobile-drawer__top">
       <a href="#top" class="site-nav__brand" data-menu-link>
@@ -62,6 +59,7 @@ const emailHref = buildMailtoUrl('Project enquiry for Lowkeydevs');
         type="button"
         class="mobile-drawer__close"
         aria-label="Close menu"
+        autofocus
         data-menu-close
       >
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -87,4 +85,4 @@ const emailHref = buildMailtoUrl('Project enquiry for Lowkeydevs');
       <p class="mobile-drawer__email">{SITE_CONFIG.contactEmail}</p>
     </div>
   </div>
-</div>
+</dialog>

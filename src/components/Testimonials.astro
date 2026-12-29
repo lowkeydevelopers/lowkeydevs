@@ -7,7 +7,6 @@ import { TESTIMONIALS_CONTENT } from '../config/site';
     <div
       class="testimonials__inner"
       data-testimonials
-      tabindex="0"
       role="region"
       aria-roledescription="carousel"
       aria-label="Client feedback"
@@ -16,10 +15,13 @@ import { TESTIMONIALS_CONTENT } from '../config/site';
         {TESTIMONIALS_CONTENT.eyebrow}
       </p>
 
-      <div class="testimonials__stage" data-reveal="fade">
+      <div class="testimonials__stage">
         {TESTIMONIALS_CONTENT.items.map((item, idx) => (
           <figure
             class={`testimonial-slide ${idx === 0 ? 'is-active' : ''}`}
+            role="tabpanel"
+            id={`testimonial-${idx}`}
+            aria-labelledby={`testimonial-tab-${idx}`}
             data-testimonial-slide={idx}
             aria-hidden={idx === 0 ? 'false' : 'true'}
           >
@@ -40,6 +42,9 @@ import { TESTIMONIALS_CONTENT } from '../config/site';
             type="button"
             class={`testimonials__dot ${idx === 0 ? 'is-active' : ''}`}
             role="tab"
+            id={`testimonial-tab-${idx}`}
+            tabindex={idx === 0 ? 0 : -1}
+            aria-controls={`testimonial-${idx}`}
             aria-selected={idx === 0 ? 'true' : 'false'}
             aria-label={`Show testimonial ${idx + 1} of ${TESTIMONIALS_CONTENT.items.length}`}
             data-testimonial-dot={idx}

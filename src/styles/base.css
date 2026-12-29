@@ -15,6 +15,7 @@
 }
 
 html {
+  scrollbar-gutter: stable;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -165,7 +166,7 @@ button {
   color: #8f8686;
 }
 
-/* Line-mask helper used by reveal script */
+/* Keep the baseline inside the mask as each line comes to rest. */
 .reveal-line-wrap {
   display: block;
   overflow: hidden;
@@ -175,7 +176,6 @@ button {
 
 .reveal-line {
   display: block;
-  will-change: transform, opacity, filter;
 }
 
 /* Shared pill button system */
@@ -193,9 +193,17 @@ button {
   line-height: 1;
   white-space: nowrap;
   transition:
+    scale 240ms var(--ease-out-expo),
     background-color var(--dur-hover) var(--ease-out-soft),
     border-color var(--dur-hover) var(--ease-out-soft),
     color var(--dur-hover) var(--ease-out-soft);
+}
+
+.pill-btn:active,
+.site-nav__menu-btn:active,
+.mobile-drawer__close:active {
+  scale: 0.97;
+  transition-duration: 90ms;
 }
 
 .pill-btn .arrow-icon {
@@ -205,7 +213,6 @@ button {
   transition: transform var(--dur-hover) var(--ease-out-expo);
 }
 
-.pill-btn:hover .arrow-icon,
 .pill-btn:focus-visible .arrow-icon {
   transform: translate(3px, -3px);
 }
@@ -216,10 +223,6 @@ button {
   border: 1px solid rgba(255, 248, 240, 0.9);
 }
 
-.pill-btn--ivory:hover {
-  background-color: #fbf7f3;
-}
-
 .pill-btn--ghost {
   background-color: rgba(20, 17, 19, 0.48);
   color: var(--text-primary);
@@ -228,9 +231,19 @@ button {
   backdrop-filter: blur(10px);
 }
 
-.pill-btn--ghost:hover {
-  background-color: rgba(34, 27, 30, 0.72);
-  border-color: var(--border-strong);
+@media (hover: hover) and (pointer: fine) {
+  .pill-btn:hover .arrow-icon {
+    transform: translate(3px, -3px);
+  }
+
+  .pill-btn--ivory:hover {
+    background-color: #fbf7f3;
+  }
+
+  .pill-btn--ghost:hover {
+    background-color: rgba(34, 27, 30, 0.72);
+    border-color: var(--border-strong);
+  }
 }
 
 /* Full-width pricing button aligns label dead-center and arrow near right */
@@ -245,12 +258,7 @@ button {
   position: absolute;
   right: 18px;
   top: 50%;
-  transform: translateY(-50%);
-}
-
-.pill-btn--block:hover .arrow-icon,
-.pill-btn--block:focus-visible .arrow-icon {
-  transform: translate(3px, calc(-50% - 3px));
+  translate: 0 -50%;
 }
 
 /* Lenis smooth scroll base integration */
@@ -267,41 +275,192 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-.lenis.lenis-stopped {
-  overflow: clip;
+html.lenis-stopped,
+html:has(.mobile-drawer[open]) {
+  overflow: hidden;
 }
 
-/* Reduced motion: disable film blur transitions, transforms, and smooth scroll cues */
+main:focus,
+section[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Let the returning header clear the first line at each destination. */
+.section[id] {
+  scroll-margin-top: 36px;
+}
+
+#work {
+  scroll-margin-top: 56px;
+}
+
+/* The first frame belongs to CSS, so loading the interaction script never
+   rewinds a headline that has already painted. */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(var(--rise)); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-line] {
+    --rise: 0.68em;
+    animation: hero-rise 780ms var(--ease-settle) backwards;
+  }
+
+  .hero__headline .reveal-line-wrap + .reveal-line-wrap [data-hero-line] {
+    animation-delay: 72ms;
+  }
+
+  [data-hero-reveal="support"] {
+    --rise: 12px;
+    animation: hero-rise 580ms 170ms var(--ease-settle) backwards;
+  }
+
+  [data-hero-reveal="cta"] {
+    --rise: 9px;
+    animation: hero-rise 490ms 248ms var(--ease-out-expo) backwards;
+  }
+
+  [data-hero-reveal="scroll"] {
+    --rise: 5px;
+    animation: hero-rise 520ms 370ms var(--ease-out-soft) backwards;
+  }
+}
+
+/* Distances are measured from the viewport edge. Content stays fully
+   readable through the middle of the screen, even after an anchor jump. */
+@keyframes enter-viewport {
+  from { opacity: var(--entry-opacity, 0.18); transform: translateY(var(--rise, 12px)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes landscape {
+  from { transform: translateY(var(--from)) scale(var(--zoom, 1)); }
+  to { transform: translateY(var(--to)) scale(var(--zoom, 1)); }
+}
+
+@supports (animation-timeline: view()) and (animation-range: 0px 20svh) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal="lines"] {
+      view-timeline-name: --heading;
+    }
+
+    [data-reveal="lines"] .reveal-line,
+    [data-reveal="fade"],
+    [data-reveal="card"] {
+      animation: enter-viewport auto var(--ease-out-soft) both;
+      animation-timeline: view(block 0px);
+      animation-range: 0px var(--entry-distance, 14svh);
+    }
+
+    [data-reveal="lines"] .reveal-line {
+      --rise: 0.55em;
+      animation-timeline: --heading;
+      animation-range: 0px 19svh;
+    }
+
+    [data-reveal="lines"] .reveal-line-wrap + .reveal-line-wrap .reveal-line {
+      animation-range: 3svh 23svh;
+    }
+
+    .eyebrow,
+    .faq-item {
+      --rise: 5px;
+      --entry-opacity: 0.52;
+      --entry-distance: 10svh;
+    }
+
+    .service-card {
+      --rise: 18px;
+      --entry-distance: 23svh;
+    }
+
+    .work-card {
+      --rise: 22px;
+      --entry-opacity: 0.4;
+      --entry-distance: 26svh;
+    }
+
+    .pricing-card {
+      --entry-distance: 17svh;
+    }
+
+    @media (min-width: 901px) {
+      .service-card--center {
+        --entry-distance: 17svh;
+        --entry-opacity: 0.5;
+      }
+
+      .work__stack .work-card {
+        --entry-distance: 30svh;
+      }
+
+      .pricing-card--featured {
+        --entry-distance: 13svh;
+      }
+    }
+
+    /* Move only the image behind each stationary edge gradient. */
+    .hero__media,
+    .process__media,
+    .cta-footer__media {
+      view-timeline: --scene block 0px;
+      overflow: clip;
+    }
+
+    .hero__media picture,
+    .process__media picture,
+    .cta-footer__media picture {
+      animation-name: landscape;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --scene;
+    }
+
+    .hero__media picture {
+      --from: 0%;
+      --to: 7%;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .process__media picture {
+      --from: -3%;
+      --to: 3%;
+      --zoom: 1.065;
+    }
+
+    .cta-footer__media picture {
+      --from: -5%;
+      --to: 0%;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .reveal-line,
-  [data-reveal],
-  [data-hero-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
+  *, *::before, *::after {
     transition: none !important;
-  }
-
-  .pill-btn .arrow-icon,
-  .work-card__media-inner,
-  .work-card__arrow,
-  .faq-item__icon,
-  .faq-item__panel,
-  .site-nav,
-  .service-card__tilt {
-    transition: none !important;
-  }
-
-  .code-caret {
     animation: none !important;
-    opacity: 0 !important;
   }
-}
 
-/* Progressive enhancement: keep page 100% readable when JS is disabled */
-.no-js [data-reveal],
-.no-js [data-hero-reveal] {
-  opacity: 1 !important;
-  transform: none !important;
-  filter: none !important;
+  .code-caret,
+  .ui-specimen__cursor,
+  .ui-workflow__pulse {
+    display: none !important;
+  }
+
+  .code-typed {
+    width: auto !important;
+  }
+
+  .ui-workflow__step .ui-workflow__check {
+    color: var(--text-primary);
+    border-color: var(--warm-sunset);
+  }
+
+  .pill-btn:active,
+  .site-nav__menu-btn:active,
+  .mobile-drawer__close:active {
+    scale: 1;
+  }
 }

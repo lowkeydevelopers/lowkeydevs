@@ -30,7 +30,7 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.siteUrl).toString()
 ---
 
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -76,9 +76,6 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.siteUrl).toString()
       />
     )}
 
-    <script is:inline>
-      document.documentElement.classList.remove('no-js');
-    </script>
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
