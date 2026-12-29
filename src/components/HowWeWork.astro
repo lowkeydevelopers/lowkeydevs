@@ -1,0 +1,40 @@
+---
+import { Picture } from 'astro:assets';
+import howWeWorkImg from '../assets/how-we-work.jpg';
+import { HOW_WE_WORK_CONTENT } from '../config/site';
+---
+
+<section class="process" aria-labelledby="process-heading">
+  <div class="process__media" data-reveal="image">
+    <Picture
+      src={howWeWorkImg}
+      alt="Close-up of a dark wooden studio desk with a warm articulated lamp, open wireframe sketchbook, coffee cup, and mechanical keyboard against a twilight skyline"
+      widths={[768, 1280, 1600, 1920]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      quality={82}
+      loading="lazy"
+      pictureAttributes={{ class: 'picture-fill' }}
+      class="process__image"
+    />
+    <div class="process__vignette" aria-hidden="true"></div>
+  </div>
+
+  <div class="container process__inner">
+    <div class="process__copy">
+      <p class="eyebrow" data-reveal="fade">{HOW_WE_WORK_CONTENT.eyebrow}</p>
+      <h2 id="process-heading" class="section-heading process__heading" data-reveal="lines">
+        {HOW_WE_WORK_CONTENT.headingLines.map((line) => (
+          <span class="reveal-line-wrap">
+            <span class="reveal-line">{line}</span>
+          </span>
+        ))}
+      </h2>
+      <div class="process__body" data-reveal="fade">
+        {HOW_WE_WORK_CONTENT.paragraphs.map((text) => (
+          <p>{text}</p>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

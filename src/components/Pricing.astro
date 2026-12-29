@@ -1,0 +1,85 @@
+---
+import { Picture } from 'astro:assets';
+import pricingFeaturedImg from '../assets/pricing-featured.jpg';
+import { PRICING_CONTENT, buildMailtoUrl } from '../config/site';
+import ArrowUpRight from './ArrowUpRight.astro';
+---
+
+<section id="pricing" class="pricing section" aria-labelledby="pricing-heading">
+  <div class="container">
+    <header class="section-header section-header--centered">
+      <p class="eyebrow" data-reveal="fade">{PRICING_CONTENT.eyebrow}</p>
+      <h2 id="pricing-heading" class="section-heading" data-reveal="lines">
+        <span class="reveal-line-wrap">
+          <span class="reveal-line">{PRICING_CONTENT.heading}</span>
+        </span>
+      </h2>
+    </header>
+
+    <div class="pricing__grid">
+      {PRICING_CONTENT.plans.map((plan) => (
+        <article
+          class={`pricing-card ${plan.featured ? 'pricing-card--featured' : ''}`}
+          data-reveal="card"
+        >
+          {plan.featured && (
+            <div class="pricing-card__backdrop" aria-hidden="true">
+              <Picture
+                src={pricingFeaturedImg}
+                alt=""
+                widths={[480, 720]}
+                sizes="(max-width: 900px) 92vw, 390px"
+                formats={['avif', 'webp']}
+                quality={78}
+                loading="lazy"
+                pictureAttributes={{ class: 'picture-fill' }}
+                class="pricing-card__bg-img"
+              />
+              <div class="pricing-card__bg-wash"></div>
+            </div>
+          )}
+
+          <div class="pricing-card__content">
+            <h3 class="pricing-card__name">{plan.name}</h3>
+            <p class="pricing-card__price">{plan.price}</p>
+            <p class="pricing-card__tagline">{plan.tagline}</p>
+
+            <ul class="pricing-card__features">
+              {plan.features.map((feature) => (
+                <li class="pricing-card__feature">
+                  <svg
+                    class="pricing-card__check"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3.5 8.5L6.5 11.5L12.5 5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+
+            <a
+              href={buildMailtoUrl(plan.emailSubject)}
+              class={`pill-btn pill-btn--block pricing-card__cta ${
+                plan.featured ? 'pill-btn--ivory' : 'pill-btn--ghost'
+              }`}
+            >
+              <span>{plan.ctaLabel}</span>
+              <ArrowUpRight size={14} />
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

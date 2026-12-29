@@ -1,0 +1,90 @@
+---
+import { SITE_CONFIG, buildMailtoUrl } from '../config/site';
+import BrandMark from './BrandMark.astro';
+import ArrowUpRight from './ArrowUpRight.astro';
+
+const emailHref = buildMailtoUrl('Project enquiry for Lowkeydevs');
+---
+
+<header class="site-nav" data-site-nav>
+  <div class="site-nav__inner container">
+    <a href="#top" class="site-nav__brand" aria-label={`${SITE_CONFIG.brandName} home`}>
+      <BrandMark id="nav-mark" size={23} />
+      <span class="site-nav__wordmark">{SITE_CONFIG.brandName}</span>
+    </a>
+
+    <nav class="site-nav__links" aria-label="Primary navigation">
+      {SITE_CONFIG.nav.map((item) => (
+        <a href={item.href} class="site-nav__link">
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="site-nav__actions">
+      <a href={emailHref} class="pill-btn pill-btn--ghost site-nav__cta">
+        <span>Email us</span>
+        <ArrowUpRight size={13} />
+      </a>
+
+      <button
+        type="button"
+        class="site-nav__menu-btn"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        data-menu-toggle
+      >
+        <span class="site-nav__menu-line"></span>
+        <span class="site-nav__menu-line"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div
+  id="mobile-drawer"
+  class="mobile-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Mobile navigation"
+  hidden
+  data-mobile-drawer
+>
+  <div class="mobile-drawer__backdrop" data-menu-close></div>
+  <div class="mobile-drawer__panel">
+    <div class="mobile-drawer__top">
+      <a href="#top" class="site-nav__brand" data-menu-link>
+        <BrandMark id="drawer-mark" size={23} />
+        <span class="site-nav__wordmark">{SITE_CONFIG.brandName}</span>
+      </a>
+      <button
+        type="button"
+        class="mobile-drawer__close"
+        aria-label="Close menu"
+        data-menu-close
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mobile-drawer__links" aria-label="Mobile sections">
+      {SITE_CONFIG.nav.map((item) => (
+        <a href={item.href} class="mobile-drawer__link" data-menu-link>
+          <span>{item.label}</span>
+          <ArrowUpRight size={18} />
+        </a>
+      ))}
+    </nav>
+
+    <div class="mobile-drawer__footer">
+      <a href={emailHref} class="pill-btn pill-btn--ivory pill-btn--block" data-menu-link>
+        <span>Email us</span>
+        <ArrowUpRight size={14} />
+      </a>
+      <p class="mobile-drawer__email">{SITE_CONFIG.contactEmail}</p>
+    </div>
+  </div>
+</div>

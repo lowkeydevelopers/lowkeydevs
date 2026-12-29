@@ -1,0 +1,72 @@
+---
+import { getImage } from 'astro:assets';
+import heroDesktopImg from '../assets/hero-desktop.jpg';
+import heroMobileImg from '../assets/hero-mobile.jpg';
+import { HERO_CONTENT, buildMailtoUrl } from '../config/site';
+import ArrowUpRight from './ArrowUpRight.astro';
+
+const desktopAvif = await getImage({ src: heroDesktopImg, format: 'avif', width: 1920, quality: 82 });
+const desktopWebp = await getImage({ src: heroDesktopImg, format: 'webp', width: 1920, quality: 84 });
+const mobileAvif = await getImage({ src: heroMobileImg, format: 'avif', width: 1080, quality: 80 });
+const mobileWebp = await getImage({ src: heroMobileImg, format: 'webp', width: 1080, quality: 82 });
+
+const ctaHref = buildMailtoUrl(HERO_CONTENT.ctaSubject);
+---
+
+<section id="top" class="hero" aria-label="Introduction">
+  <div class="hero__media" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 767px)" srcset={mobileAvif.src} type="image/avif" />
+      <source media="(max-width: 767px)" srcset={mobileWebp.src} type="image/webp" />
+      <source srcset={desktopAvif.src} type="image/avif" />
+      <source srcset={desktopWebp.src} type="image/webp" />
+      <img
+        src={desktopWebp.src}
+        alt=""
+        width={1920}
+        height={1080}
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        class="hero__image"
+      />
+    </picture>
+    <div class="hero__scrim"></div>
+  </div>
+
+  <div class="hero__content container">
+    <div class="hero__copy">
+      <h1 class="hero__headline" data-hero-headline>
+        {HERO_CONTENT.headlineLines.map((line) => (
+          <span class="reveal-line-wrap">
+            <span class="reveal-line" data-hero-line>{line}</span>
+          </span>
+        ))}
+      </h1>
+
+      <p class="hero__subtext" data-hero-reveal="support">
+        {HERO_CONTENT.supportLines.map((line, i) => (
+          <>
+            {line}
+            {i < HERO_CONTENT.supportLines.length - 1 && <br />}
+          </>
+        ))}
+      </p>
+
+      <div class="hero__cta-wrap" data-hero-reveal="cta">
+        <a href={ctaHref} class="pill-btn pill-btn--ivory hero__cta">
+          <span>{HERO_CONTENT.ctaLabel}</span>
+          <ArrowUpRight size={14} />
+        </a>
+      </div>
+    </div>
+
+    <a href="#services" class="hero__scroll" data-hero-reveal="scroll" aria-label="Scroll to services section">
+      <svg class="hero__scroll-icon" width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="12" height="18" rx="6" stroke="currentColor" stroke-width="1.2" opacity="0.72" />
+        <line x1="7" y1="5" x2="7" y2="8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+      </svg>
+      <span>{HERO_CONTENT.scrollHint}</span>
+    </a>
+  </div>
+</section>

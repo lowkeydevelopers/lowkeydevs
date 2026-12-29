@@ -1,0 +1,42 @@
+---
+interface Props {
+  class?: string;
+  id?: string;
+  size?: number;
+}
+const { class: className = '', id = 'lk-mark', size = 22 } = Astro.props;
+const shadowId = `${id}-shadow`;
+const sheenId = `${id}-sheen`;
+const height = Math.round((size * 92) / 100);
+---
+
+<svg
+  class={`brand-mark ${className}`}
+  width={size}
+  height={height}
+  viewBox="0 0 100 92"
+  fill="none"
+  aria-hidden="true"
+>
+  <defs>
+    <linearGradient id={shadowId} x1="47" y1="47" x2="77" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3F3935" />
+      <stop offset="16%" stop-color="#605853" />
+      <stop offset="46%" stop-color="#ACA39B" />
+      <stop offset="78%" stop-color="#E6E0D9" />
+      <stop offset="100%" stop-color="#F3EEE9" />
+    </linearGradient>
+    <linearGradient id={sheenId} x1="20" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF6F2" />
+      <stop offset="100%" stop-color="#EFE9E2" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M48 34 H76.5 C89.5 34 95.8 42.6 89.9 54.4 L76.6 81 C72.6 88 65.5 91 56.5 91 H26.5 L48 48 Z"
+    fill={`url(#${shadowId})`}
+  />
+  <path
+    d="M43.5 1 H72 L43 59 H15.5 C6.5 59 1.6 52.6 5.6 44.6 L24 8.2 C27.8 2.6 34.4 1 43.5 1 Z"
+    fill={`url(#${sheenId})`}
+  />
+</svg>

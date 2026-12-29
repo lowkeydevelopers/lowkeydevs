@@ -1,0 +1,191 @@
+---
+import { Picture } from 'astro:assets';
+import serviceDesignImg from '../assets/service-design.jpg';
+import serviceDevImg from '../assets/service-dev.jpg';
+import serviceSoftwareImg from '../assets/service-software.jpg';
+import { SERVICES_CONTENT } from '../config/site';
+
+const [designItem, devItem, softwareItem] = SERVICES_CONTENT.items;
+---
+
+<section id="services" class="services section" aria-labelledby="services-heading">
+  <div class="container services__container">
+    <header class="section-header section-header--centered">
+      <p class="eyebrow" data-reveal="fade">{SERVICES_CONTENT.eyebrow}</p>
+      <h2 id="services-heading" class="section-heading" data-reveal="lines">
+        <span class="reveal-line-wrap">
+          <span class="reveal-line">{SERVICES_CONTENT.headingLinePrimary}</span>
+        </span>
+        <span class="reveal-line-wrap">
+          <span class="reveal-line section-heading__muted">{SERVICES_CONTENT.headingLineMuted}</span>
+        </span>
+      </h2>
+    </header>
+
+    <div class="services__grid">
+      <!-- Card A: Design & branding -->
+      <article class="service-card service-card--left" data-reveal="card" data-service-card="design">
+        <div class="service-card__tilt">
+          <div class="service-card__visual">
+            <Picture
+              src={serviceDesignImg}
+              alt="Layered dark burgundy mountain ridges at twilight"
+              widths={[480, 760, 960]}
+              sizes="(max-width: 767px) 92vw, (max-width: 1100px) 44vw, 440px"
+              formats={['avif', 'webp']}
+              quality={82}
+              loading="lazy"
+              pictureAttributes={{ class: 'picture-fill' }}
+              class="service-card__bg"
+            />
+            <div class="service-card__shade" aria-hidden="true"></div>
+
+            <div class="ui-specimen" aria-hidden="true">
+              <div class="ui-specimen__top">
+                <span class="ui-specimen__glyph" data-design-glyph>Aa</span>
+                <div class="ui-specimen__meta">
+                  <span class="ui-specimen__name">Onest</span>
+                  <span class="ui-specimen__weight">Medium</span>
+                  <span class="ui-specimen__token">
+                    <span class="ui-specimen__token-dot" data-swatch-dot></span>
+                    <span data-swatch-label>Muted wine</span>
+                  </span>
+                </div>
+              </div>
+              <div class="ui-specimen__swatches">
+                {SERVICES_CONTENT.colorSwatches.map((swatch, idx) => (
+                  <span
+                    class={`ui-specimen__swatch ${idx === 3 ? 'is-selected' : ''}`}
+                    style={`background-color: ${swatch.hex};`}
+                    data-swatch-index={idx}
+                    data-swatch-name={swatch.label}
+                    data-swatch-hex={swatch.hex}
+                  ></span>
+                ))}
+                <span class="ui-specimen__cursor" data-design-cursor>
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 22 22"
+                    fill="none"
+                  >
+                    <path
+                      d="M4.5 3L17.5 11.2L11.4 12.6L8.8 18.5L4.5 3Z"
+                      fill="#0D0B0C"
+                      stroke="#F3EEE9"
+                      stroke-width="1.35"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="service-card__body">
+            <h3 class="service-card__title">{designItem.title}</h3>
+            <p class="service-card__desc">{designItem.description}</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card B: Web development (elevated center focus) -->
+      <article class="service-card service-card--center" data-reveal="card" data-service-card="development">
+        <div class="service-card__tilt">
+          <div class="service-card__visual">
+            <Picture
+              src={serviceDevImg}
+              alt="Shadowy rocky canyon opening toward a warm amber sunset"
+              widths={[480, 760, 960]}
+              sizes="(max-width: 767px) 92vw, (max-width: 1100px) 44vw, 460px"
+              formats={['avif', 'webp']}
+              quality={82}
+              loading="lazy"
+              pictureAttributes={{ class: 'picture-fill' }}
+              class="service-card__bg"
+            />
+            <div class="service-card__shade" aria-hidden="true"></div>
+
+            <div class="ui-editor" aria-hidden="true">
+              <div class="ui-editor__bar">
+                <div class="ui-editor__dots">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <span class="ui-editor__file">index.html</span>
+                <span class="ui-editor__spacer"></span>
+              </div>
+              <div class="ui-editor__code">
+                <div class="code-line">
+                  <span class="tok-punct">&lt;</span><span class="tok-tag">main</span><span class="tok-punct">&gt;</span>
+                </div>
+                <div class="code-line code-line--indent">
+                  <span class="tok-punct">&lt;</span><span class="tok-tag">h1</span><span class="tok-punct">&gt;</span><span class="tok-text">Hello, world</span><span class="tok-punct">&lt;/</span><span class="tok-tag">h1</span><span class="tok-punct">&gt;</span>
+                </div>
+                <div class="code-line code-line--indent code-line--active" data-dev-line>
+                  <span class="code-typed" data-dev-typed><span class="tok-punct">&lt;</span><span class="tok-tag">button</span><span class="tok-punct">&gt;</span><span class="tok-accent">Start</span><span class="tok-punct">&lt;/</span><span class="tok-tag">button</span><span class="tok-punct">&gt;</span></span><span class="code-caret" aria-hidden="true"></span>
+                </div>
+                <div class="code-line">
+                  <span class="tok-punct">&lt;/</span><span class="tok-tag">main</span><span class="tok-punct">&gt;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="service-card__body">
+            <h3 class="service-card__title">{devItem.title}</h3>
+            <p class="service-card__desc">{devItem.description}</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card C: Custom software -->
+      <article class="service-card service-card--right" data-reveal="card" data-service-card="software">
+        <div class="service-card__tilt">
+          <div class="service-card__visual">
+            <Picture
+              src={serviceSoftwareImg}
+              alt="Mirror-still dark mountain lake reflecting warm dusk mist"
+              widths={[480, 760, 960]}
+              sizes="(max-width: 767px) 92vw, (max-width: 1100px) 44vw, 440px"
+              formats={['avif', 'webp']}
+              quality={82}
+              loading="lazy"
+              pictureAttributes={{ class: 'picture-fill' }}
+              class="service-card__bg"
+            />
+            <div class="service-card__shade" aria-hidden="true"></div>
+
+            <div class="ui-workflow" aria-hidden="true">
+              <span class="ui-workflow__connector" aria-hidden="true">
+                <span class="ui-workflow__pulse" data-workflow-pulse></span>
+              </span>
+              {SERVICES_CONTENT.workflowSteps.map((step, index) => (
+                <div class="ui-workflow__step" data-workflow-step={index}>
+                  <span class="ui-workflow__check" data-workflow-check>
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                      <path
+                        d="M2.5 6.2L5 8.7L9.5 3.6"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <span class="ui-workflow__label">{step}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="service-card__body">
+            <h3 class="service-card__title">{softwareItem.title}</h3>
+            <p class="service-card__desc">{softwareItem.description}</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,68 @@
+:root {
+  /* After Hours palette */
+  --bg-primary: #0d0b0c;
+  --bg-secondary: #141113;
+  --surface-elevated: #1b1618;
+  --burgundy-dark: #351d25;
+  --wine-muted: #572c36;
+  --dusty-rose: #b78280;
+  --warm-sunset: #d58c65;
+
+  /* Typography colors */
+  --text-primary: #f3eee9;
+  --text-secondary: #aaa1a0;
+  --text-muted: #8b8282;
+  --text-on-ivory: #120e10;
+
+  /* Hairlines & translucent surfaces */
+  --border-subtle: rgba(255, 242, 230, 0.1);
+  --border-strong: rgba(255, 242, 230, 0.18);
+  --surface-glass: rgba(20, 17, 19, 0.56);
+  --surface-card: rgba(27, 22, 24, 0.48);
+  --surface-nav-scrolled: rgba(13, 11, 12, 0.88);
+
+  /* Fonts */
+  --font-sans: 'Onest', 'Onest Placeholder', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Fluid type scale (calibrated to 1440px desktop & 375px mobile) */
+  --text-hero: clamp(2.85rem, 6.25vw, 5.75rem);         /* ~46px -> ~90px -> 92px */
+  --text-section: clamp(2.25rem, 4.3vw, 4rem);          /* ~36px -> ~62px -> 64px */
+  --text-secondary-heading: clamp(1.75rem, 2.5vw, 2.25rem); /* 28px -> 36px */
+  --text-quote: clamp(1.5rem, 2.75vw, 2.45rem);         /* 24px -> 39px */
+  --text-body: clamp(1.03rem, 1.25vw, 1.18rem);         /* ~16.5px -> 19px */
+  --text-body-sm: clamp(0.9rem, 1vw, 0.96rem);          /* ~14.4px -> 15.4px */
+  --text-nav: 0.92rem;                                  /* ~14.7px */
+  --text-eyebrow: 0.85rem;                              /* ~13.6px */
+  --text-caption: 0.84rem;                              /* ~13.4px */
+
+  /* Tracking */
+  --tracking-hero: -0.055em;
+  --tracking-section: -0.045em;
+  --tracking-card: -0.03em;
+  --tracking-body: -0.015em;
+
+  /* Layout */
+  --container-max: 1220px;
+  --container-pad: clamp(20px, 7.5vw, 112px);
+  --section-space: clamp(88px, 11.5vw, 176px);
+  --card-gap: clamp(18px, 1.9vw, 26px);
+
+  /* Radii */
+  --radius-card: 18px;
+  --radius-media: 16px;
+  --radius-inner: 12px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --dur-hover: 300ms;
+  --dur-media: 700ms;
+
+  /* Stacking */
+  --z-base: 1;
+  --z-nav: 40;
+  --z-drawer: 60;
+  --z-grain: 90;
+}

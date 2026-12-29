@@ -1,0 +1,60 @@
+---
+import { FAQ_CONTENT } from '../config/site';
+---
+
+<section id="faq" class="faq section" aria-labelledby="faq-heading">
+  <div class="container">
+    <div class="faq__grid">
+      <div class="faq__lead">
+        <h2 id="faq-heading" class="section-heading faq__heading" data-reveal="lines">
+          {FAQ_CONTENT.headingLines.map((line) => (
+            <span class="reveal-line-wrap">
+              <span class="reveal-line">{line}</span>
+            </span>
+          ))}
+        </h2>
+      </div>
+
+      <div class="faq__list" data-faq-list>
+        {FAQ_CONTENT.items.map((item, idx) => (
+          <div class="faq-item" data-faq-item data-reveal="fade">
+            <h3 class="faq-item__heading">
+              <button
+                type="button"
+                class="faq-item__trigger"
+                aria-expanded="false"
+                aria-controls={`faq-panel-${idx}`}
+                id={`faq-trigger-${idx}`}
+                data-faq-trigger
+              >
+                <span class="faq-item__question">{item.question}</span>
+                <span class="faq-item__icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path
+                      d="M8 2.5V13.5M2.5 8H13.5"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div
+              id={`faq-panel-${idx}`}
+              class="faq-item__panel"
+              role="region"
+              aria-labelledby={`faq-trigger-${idx}`}
+              hidden
+              data-faq-panel
+            >
+              <div class="faq-item__panel-inner">
+                <p class="faq-item__answer">{item.answer}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

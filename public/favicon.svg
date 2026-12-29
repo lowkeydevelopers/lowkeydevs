@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="28" fill="#0D0B0C"/>
+  <defs>
+    <linearGradient id="fav-shadow" x1="47" y1="47" x2="77" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3F3935"/>
+      <stop offset="18%" stop-color="#605853"/>
+      <stop offset="48%" stop-color="#ACA39B"/>
+      <stop offset="80%" stop-color="#E6E0D9"/>
+      <stop offset="100%" stop-color="#F3EEE9"/>
+    </linearGradient>
+    <linearGradient id="fav-sheen" x1="20" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF6F2"/>
+      <stop offset="100%" stop-color="#EFE9E2"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(18 22) scale(0.84)">
+    <path d="M48 34 H76.5 C89.5 34 95.8 42.6 89.9 54.4 L76.6 81 C72.6 88 65.5 91 56.5 91 H26.5 L48 48 Z" fill="url(#fav-shadow)"/>
+    <path d="M43.5 1 H72 L43 59 H15.5 C6.5 59 1.6 52.6 5.6 44.6 L24 8.2 C27.8 2.6 34.4 1 43.5 1 Z" fill="url(#fav-sheen)"/>
+  </g>
+</svg>

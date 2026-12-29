@@ -1,0 +1,38 @@
+---
+import { getImage } from 'astro:assets';
+import heroDesktopImg from '../assets/hero-desktop.jpg';
+import heroMobileImg from '../assets/hero-mobile.jpg';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Services from '../components/Services.astro';
+import SelectedWork from '../components/SelectedWork.astro';
+import HowWeWork from '../components/HowWeWork.astro';
+import Pricing from '../components/Pricing.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Faq from '../components/Faq.astro';
+import CtaFooter from '../components/CtaFooter.astro';
+
+const desktopPreload = await getImage({ src: heroDesktopImg, format: 'avif', width: 1920, quality: 82 });
+const mobilePreload = await getImage({ src: heroMobileImg, format: 'avif', width: 1080, quality: 80 });
+const ogHero = await getImage({ src: heroDesktopImg, format: 'webp', width: 1200, quality: 82 });
+---
+
+<BaseLayout
+  preloadHero={true}
+  desktopHeroHref={desktopPreload.src}
+  mobileHeroHref={mobilePreload.src}
+  ogImage={ogHero.src}
+>
+  <Nav />
+  <main id="main-content">
+    <Hero />
+    <Services />
+    <SelectedWork />
+    <HowWeWork />
+    <Pricing />
+    <Testimonials />
+    <Faq />
+    <CtaFooter />
+  </main>
+</BaseLayout>

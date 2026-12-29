@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandMark from '../components/BrandMark.astro';
+import ArrowUpRight from '../components/ArrowUpRight.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title={`Page not found | ${SITE_CONFIG.brandName}`}
+  description="The page you were looking for could not be found."
+>
+  <main class="not-found" id="main-content">
+    <div class="not-found__inner">
+      <a href="/" class="site-nav__brand" style="justify-self: center;">
+        <BrandMark id="nf-mark" size={24} />
+        <span class="site-nav__wordmark">{SITE_CONFIG.brandName}</span>
+      </a>
+      <p class="not-found__code">404</p>
+      <h1 class="section-heading">That page isn’t here.</h1>
+      <p class="not-found__desc">
+        The link may be out of date or moved. Head back to the main page to see what we do.
+      </p>
+      <a href="/" class="pill-btn pill-btn--ivory" style="margin-top: 8px;">
+        <span>Back home</span>
+        <ArrowUpRight size={14} />
+      </a>
+    </div>
+  </main>
+</BaseLayout>

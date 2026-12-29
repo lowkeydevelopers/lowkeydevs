@@ -1,0 +1,55 @@
+---
+import { TESTIMONIALS_CONTENT } from '../config/site';
+---
+
+<section class="testimonials section" aria-labelledby="testimonials-eyebrow">
+  <div class="container">
+    <div
+      class="testimonials__inner"
+      data-testimonials
+      tabindex="0"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Client feedback"
+    >
+      <p id="testimonials-eyebrow" class="eyebrow" data-reveal="fade">
+        {TESTIMONIALS_CONTENT.eyebrow}
+      </p>
+
+      <div class="testimonials__stage" data-reveal="fade">
+        {TESTIMONIALS_CONTENT.items.map((item, idx) => (
+          <figure
+            class={`testimonial-slide ${idx === 0 ? 'is-active' : ''}`}
+            data-testimonial-slide={idx}
+            aria-hidden={idx === 0 ? 'false' : 'true'}
+          >
+            <blockquote class="testimonial-slide__quote">
+              {item.quote}
+            </blockquote>
+            <figcaption class="testimonial-slide__caption">
+              <span class="testimonial-slide__author">{item.author}</span>
+              <span class="testimonial-slide__role">{item.role}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div class="testimonials__dots" role="tablist" aria-label="Choose testimonial">
+        {TESTIMONIALS_CONTENT.items.map((_, idx) => (
+          <button
+            type="button"
+            class={`testimonials__dot ${idx === 0 ? 'is-active' : ''}`}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-label={`Show testimonial ${idx + 1} of ${TESTIMONIALS_CONTENT.items.length}`}
+            data-testimonial-dot={idx}
+          >
+            <span class="testimonials__dot-core"></span>
+          </button>
+        ))}
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-testimonial-status></p>
+    </div>
+  </div>
+</section>
