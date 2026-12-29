@@ -4,9 +4,9 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/:path(.*)",
       "has": [{ "type": "host", "value": "lkdf.vercel.app" }],
-      "destination": "https://www.lowkeydevs.com/:path*",
+      "destination": "https://www.lowkeydevs.com/:path",
       "permanent": true
     }
   ]
